@@ -1,5 +1,10 @@
 const { CI } = process.env
 
+// Run in the same time zone as forms-runner (its Dockerfile sets
+// TZ=Europe/London) so date validation is tested as it runs in production.
+// Set here, before the workers start: setting it inside a test has no effect
+process.env.TZ = 'Europe/London'
+
 /**
  * Jest config
  * @type {import('@jest/types').Config.InitialOptions}
