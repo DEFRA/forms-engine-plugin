@@ -1122,6 +1122,64 @@ describe('DatePartsField', () => {
   })
 })
 
+describe('DatePartsField first and second date during British Summer Time', () => {
+  // The first and second dates are stored as yyyy-MM-dd. In British Summer
+  // Time the entered date must still match them by calendar day, not be an
+  // hour out (jest.config.cjs sets TZ=Europe/London, as forms-runner does)
+  let collection: ComponentCollection
+
+  beforeEach(() => {
+    const model = new FormModel(definition, { basePath: 'test' })
+
+    collection = new ComponentCollection(
+      [
+        {
+          title: 'Example date parts field',
+          name: 'myComponent',
+          type: ComponentType.DatePartsField,
+          options: {
+            earliestDate: '2024-06-15',
+            latestDate: '2024-06-15'
+          }
+        } satisfies DatePartsFieldComponent
+      ],
+      { model }
+    )
+  })
+
+  it('accepts the first date when it is in summer', () => {
+    const input = getFormData({ day: 15, month: 6, year: 2024 })
+
+    expect(collection.validate(input)).toEqual({ value: input })
+  })
+
+  it('rejects the day before the first date', () => {
+    const input = getFormData({ day: 14, month: 6, year: 2024 })
+
+    expect(collection.validate(input)).toEqual({
+      value: input,
+      errors: [
+        expect.objectContaining({
+          text: 'Example date parts field must be the same as or after 15 June 2024'
+        })
+      ]
+    })
+  })
+
+  it('rejects the day after the second date', () => {
+    const input = getFormData({ day: 16, month: 6, year: 2024 })
+
+    expect(collection.validate(input)).toEqual({
+      value: input,
+      errors: [
+        expect.objectContaining({
+          text: 'Example date parts field must be the same as or before 15 June 2024'
+        })
+      ]
+    })
+  })
+})
+
 /**
  * Date field view model
  */

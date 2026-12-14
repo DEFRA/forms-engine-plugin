@@ -732,6 +732,57 @@ describe('MonthYearField', () => {
   })
 })
 
+describe('MonthYearField first and second month during British Summer Time', () => {
+  // The first and second months are stored as yyyy-MM. In British Summer Time
+  // the entered month must still match them by calendar month, not be an hour
+  // out (jest.config.cjs sets TZ=Europe/London, as forms-runner does)
+  let collection: ComponentCollection
+
+  beforeEach(() => {
+    const model = new FormModel(definition, { basePath: 'test' })
+
+    collection = new ComponentCollection(
+      [
+        {
+          title: 'Example month/year field',
+          name: 'myComponent',
+          type: ComponentType.MonthYearField,
+          options: {
+            earliestMonthYear: '2024-06',
+            latestMonthYear: '2024-08'
+          }
+        } satisfies MonthYearFieldComponent
+      ],
+      { model }
+    )
+  })
+
+  it('accepts the first month when it is in summer', () => {
+    const input = getFormData({ month: 6, year: 2024 })
+
+    expect(collection.validate(input)).toEqual({ value: input })
+  })
+
+  it('rejects the month before the first month', () => {
+    const input = getFormData({ month: 5, year: 2024 })
+
+    expect(collection.validate(input)).toEqual({
+      value: input,
+      errors: [
+        expect.objectContaining({
+          text: 'Example month/year field must be the same as or after 1 June 2024'
+        })
+      ]
+    })
+  })
+
+  it('accepts the second month', () => {
+    const input = getFormData({ month: 8, year: 2024 })
+
+    expect(collection.validate(input)).toEqual({ value: input })
+  })
+})
+
 /**
  * Month & year field view model
  */
