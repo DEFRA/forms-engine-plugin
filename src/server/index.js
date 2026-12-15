@@ -32,7 +32,7 @@ Wreck.agents = {
  */
 const serverOptions = () => {
   /** @type {ServerOptions} */
-  const serverOptions = {
+  const options = {
     debug: { request: [`${config.get('isDevelopment')}`] },
     port: config.get('port'),
     router: {
@@ -67,7 +67,7 @@ const serverOptions = () => {
     ]
   }
 
-  return serverOptions
+  return options
 }
 
 /**
@@ -124,9 +124,9 @@ export async function createServer(routeConfig) {
   await server.register({
     plugin: {
       name: 'router',
-      register: (server) => {
-        server.route(publicRoutes)
-        server.route(/** @type {ServerRoute[]} */ (dummyApiRoutes))
+      register: (routerServer) => {
+        routerServer.route(publicRoutes)
+        routerServer.route(/** @type {ServerRoute[]} */ (dummyApiRoutes))
       }
     }
   })

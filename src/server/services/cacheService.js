@@ -100,6 +100,8 @@ export class CacheService {
     if (Array.isArray(messages) && messages.length) {
       return messages.at(0)
     }
+
+    return undefined
   }
 
   /**

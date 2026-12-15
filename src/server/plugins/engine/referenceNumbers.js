@@ -8,6 +8,12 @@ import {
 
 export const DEFAULT_REFERENCE_NUMBER = 'XXX-XXX-XXX'
 
+/** Number of random segments when a prefix takes the place of the first segment */
+const SEGMENT_COUNT_WITH_PREFIX = 2
+
+/** Number of random segments when there is no prefix */
+const SEGMENT_COUNT_WITHOUT_PREFIX = 3
+
 /**
  * To prevent confusion to users reading the reference number, ambiguous letters and numbers are removed.
  * @param {number[]} strCodes - array of binary input values
@@ -34,7 +40,9 @@ export function convertToDecAlpha(strCodes) {
  */
 export function generateUniqueReference(prefix) {
   const segmentLength = 3
-  const segmentCount = prefix ? 2 : 3
+  const segmentCount = prefix
+    ? SEGMENT_COUNT_WITH_PREFIX
+    : SEGMENT_COUNT_WITHOUT_PREFIX
   prefix = prefix ? `${prefix}-` : ''
 
   const profanityMatcher = new RegExpMatcher({

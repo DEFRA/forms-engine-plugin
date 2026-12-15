@@ -3,6 +3,38 @@ import { LocationFieldBase } from '~/src/server/plugins/engine/components/Locati
 import { createLowerFirstExpression } from '~/src/server/plugins/engine/components/helpers/index.js'
 import { t } from '~/src/server/plugins/engine/i18n/index.js'
 
+/** Translation key for the message shown when the value has the wrong format */
+const PATTERN_MESSAGE_KEY = 'components.nationalGridField.pattern'
+
+/** Translation key for the message shown when the value is missing */
+const REQUIRED_MESSAGE_KEY = 'components.nationalGridField.required'
+
+/** Grid squares that start with S or N, such as ST or NY */
+const S_N_SQUARES = '(([sS]|[nN])[a-hA-Hj-zJ-Z])'
+
+/** Grid squares that start with T or O, such as TQ or OV */
+const T_O_SQUARES = '(([tT]|[oO])[abfglmqrvwABFGLMQRVW])'
+
+/** Grid squares that start with H, such as HU */
+const H_SQUARES = '([hH][l-zL-Z])'
+
+/** Grid squares that start with J, such as JM */
+const J_SQUARES = '([jJ][lmqrvwLMQRVW])'
+
+/** The two letters of any valid OS grid square */
+const GRID_SQUARE_LETTERS = `(${[S_N_SQUARES, T_O_SQUARES, H_SQUARES, J_SQUARES].join('|')})`
+
+/** Two blocks of 4 digits, with an optional space between them */
+const DIGIT_BLOCKS = String.raw`\s?([0-9]{4})\s?([0-9]{4})`
+
+/**
+ * OS national grid field number (NGFR): 2 letters and 8 digits in 2 blocks
+ * of 4, such as ST 6789 6789
+ */
+const NATIONAL_GRID_FIELD_NUMBER_PATTERN = new RegExp(
+  `^${GRID_SQUARE_LETTERS}${DIGIT_BLOCKS}$`
+)
+
 export class NationalGridFieldNumberField extends LocationFieldBase {
   /** @type {NationalGridFieldNumberFieldComponent['options']} */
   // @ts-expect-error TS2729: the base constructor has already set it
@@ -13,23 +45,17 @@ export class NationalGridFieldNumberField extends LocationFieldBase {
    * @param {Translator | undefined} translator
    */
   getValidationConfig(translator) {
-    // Regex for OS national grid field references (NGFR)
-    // Validates specific valid OS grid letter combinations with:
-    // - 2 letters & 8 digits in 2 blocks of 4 e.g. ST 6789 6789
-    const pattern =
-      /^((([sS]|[nN])[a-hA-Hj-zJ-Z])|(([tT]|[oO])[abfglmqrvwABFGLMQRVW])|([hH][l-zL-Z])|([jJ][lmqrvwLMQRVW]))\s?([0-9]{4})\s?([0-9]{4})$/
-
     return {
-      pattern,
+      pattern: NATIONAL_GRID_FIELD_NUMBER_PATTERN,
       patternErrorMessage: createLowerFirstExpression(
         translator
-          ? translator.t('components.nationalGridField.pattern')
-          : t('components.nationalGridField.pattern', EN_GB)
+          ? translator.t(PATTERN_MESSAGE_KEY)
+          : t(PATTERN_MESSAGE_KEY, EN_GB)
       ),
       requiredMessage: createLowerFirstExpression(
         translator
-          ? translator.t('components.nationalGridField.required')
-          : t('components.nationalGridField.required', EN_GB)
+          ? translator.t(REQUIRED_MESSAGE_KEY)
+          : t(REQUIRED_MESSAGE_KEY, EN_GB)
       )
     }
   }
@@ -41,9 +67,7 @@ export class NationalGridFieldNumberField extends LocationFieldBase {
     return [
       {
         type: 'pattern',
-        template: createLowerFirstExpression(
-          t('components.nationalGridField.pattern', 'en-GB')
-        )
+        template: createLowerFirstExpression(t(PATTERN_MESSAGE_KEY, 'en-GB'))
       }
     ]
   }
@@ -57,15 +81,11 @@ export class NationalGridFieldNumberField extends LocationFieldBase {
       baseErrors: [
         {
           type: 'required',
-          template: createLowerFirstExpression(
-            t('components.nationalGridField.required', 'en-GB')
-          )
+          template: createLowerFirstExpression(t(REQUIRED_MESSAGE_KEY, 'en-GB'))
         },
         {
           type: 'pattern',
-          template: createLowerFirstExpression(
-            t('components.nationalGridField.pattern', 'en-GB')
-          )
+          template: createLowerFirstExpression(t(PATTERN_MESSAGE_KEY, 'en-GB'))
         }
       ],
       advancedSettingsErrors: []

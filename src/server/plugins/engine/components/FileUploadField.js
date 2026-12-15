@@ -1,4 +1,5 @@
 import Boom from '@hapi/boom'
+import { StatusCodes } from 'http-status-codes'
 import joi from 'joi'
 
 import { EN_GB } from '~/src/server/constants.js'
@@ -401,9 +402,9 @@ export class FileUploadField extends FormComponent {
     } catch (error) {
       if (
         Boom.isBoom(error) &&
-        (error.output.statusCode === 403 || // Forbidden - retrieval key invalid
-          error.output.statusCode === 404 || // Not Found - file not found
-          error.output.statusCode === 410) // Gone - file expired (took to long to submit, etc)
+        (error.output.statusCode === StatusCodes.FORBIDDEN.valueOf() || // Forbidden - retrieval key invalid
+          error.output.statusCode === StatusCodes.NOT_FOUND.valueOf() || // Not Found - file not found
+          error.output.statusCode === StatusCodes.GONE.valueOf()) // Gone - file expired (took to long to submit, etc)
       ) {
         // Failed to persist files. We can't recover from this, the only real way we can recover the submissions is
         // by resetting the problematic components and letting the user re-try.

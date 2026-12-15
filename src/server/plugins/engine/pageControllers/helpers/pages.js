@@ -63,13 +63,14 @@ export function createPage(model, pageDef) {
       break
   }
 
-  if (typeof controller === 'undefined') {
-    if (model.controllers?.[pageDef.controller]) {
-      const Ctrl = model.controllers[pageDef.controller]
-      controller = /** @type {PageControllerClass} */ (
-        /** @type {unknown} */ (new Ctrl(model, pageDef))
-      ) // type assertion needed because TS can't verify custom controller structure
-    }
+  if (
+    typeof controller === 'undefined' &&
+    model.controllers?.[pageDef.controller]
+  ) {
+    const Ctrl = model.controllers[pageDef.controller]
+    controller = /** @type {PageControllerClass} */ (
+      /** @type {unknown} */ (new Ctrl(model, pageDef))
+    ) // type assertion needed because TS can't verify custom controller structure
   }
 
   if (typeof controller === 'undefined') {

@@ -13,6 +13,9 @@ import { buildValidationMessages } from '~/src/server/plugins/engine/i18n/buildV
 import { messageTemplate } from '~/src/server/plugins/engine/pageControllers/validationOptions.js'
 import { formatDateForLanguage } from '~/src/server/plugins/payment/helper.js'
 
+/** Date format for an ISO 8601 calendar date, such as 2024-01-31 */
+const ISO_DATE_FORMAT = 'yyyy-MM-dd'
+
 export class DatePartsField extends FormComponent {
   /** @type {DatePartsFieldComponent['options']} */
   // @ts-expect-error TS2729: the base constructor has already set it
@@ -149,7 +152,7 @@ export class DatePartsField extends FormComponent {
         parseStrictDate(
           value,
           `${value.year}-${value.month}-${value.day}`,
-          'yyyy-MM-dd',
+          ISO_DATE_FORMAT,
           new Date()
         )
       )
@@ -157,7 +160,7 @@ export class DatePartsField extends FormComponent {
       return null
     }
 
-    return format(`${value.year}-${value.month}-${value.day}`, 'yyyy-MM-dd')
+    return format(`${value.year}-${value.month}-${value.day}`, ISO_DATE_FORMAT)
   }
 
   /**
@@ -207,10 +210,10 @@ export class DatePartsField extends FormComponent {
     // Use the component collection to generate the subitems
     /** @type {DateInputItem[]} */
     const items = collection.getViewModel(context).map(({ model }) => {
-      let { label, type, value, classes, errorMessage } = model
+      let { label: itemLabel, type, value, classes, errorMessage } = model
 
-      if (label) {
-        label.toString = () => label.text // Date component uses string labels
+      if (itemLabel) {
+        itemLabel.toString = () => itemLabel.text // Date component uses string labels
       }
 
       if (hasError || errorMessage) {
@@ -224,7 +227,7 @@ export class DatePartsField extends FormComponent {
       }
 
       return {
-        label,
+        label: itemLabel,
         id: model.id,
         name: model.name,
         type,
@@ -327,7 +330,7 @@ export function getValidatorDate(component) {
 
     const date = parse(
       `${values.year}-${values.month}-${values.day}`,
-      'yyyy-MM-dd',
+      ISO_DATE_FORMAT,
       new Date()
     )
 

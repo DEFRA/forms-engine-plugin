@@ -23,7 +23,9 @@ export function createTranslator(i18nInstance, language = 'en-GB') {
   const resolveContent = (entity, entityType, prop) => {
     if (!entity.id) {
       const raw = /** @type {Record<string, unknown>} */ (entity)[prop]
-      if (typeof raw !== 'string') return ''
+      if (typeof raw !== 'string') {
+        return ''
+      }
       // t() resolves i18next key constants (sub-field labels); returns raw string unchanged if not a key
       return t(raw)
     }
@@ -36,7 +38,9 @@ export function createTranslator(i18nInstance, language = 'en-GB') {
       // No form translation found — fall through to t(raw) so plugin i18n
       // key constants (e.g. 'components.yesNoField.yes') are still resolved.
       const raw = /** @type {Record<string, unknown>} */ (entity)[prop]
-      if (typeof raw !== 'string') return ''
+      if (typeof raw !== 'string') {
+        return ''
+      }
       return t(raw)
     }
     return result

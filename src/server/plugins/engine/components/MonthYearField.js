@@ -198,10 +198,10 @@ export class MonthYearField extends FormComponent {
     // Use the component collection to generate the subitems
     /** @type {DateInputItem[]} */
     const items = collection.getViewModel(context).map(({ model }) => {
-      let { label, type, value, classes, errorMessage } = model
+      let { label: itemLabel, type, value, classes, errorMessage } = model
 
-      if (label) {
-        label.toString = () => label.text // Date component uses string labels
+      if (itemLabel) {
+        itemLabel.toString = () => itemLabel.text // Date component uses string labels
       }
 
       if (hasError || errorMessage) {
@@ -215,7 +215,7 @@ export class MonthYearField extends FormComponent {
       }
 
       return {
-        label,
+        label: itemLabel,
         id: model.id,
         name: model.name,
         type,

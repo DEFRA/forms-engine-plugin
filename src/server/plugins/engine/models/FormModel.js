@@ -362,7 +362,7 @@ export class FormModel {
   toConditionContext(evaluationState, conditions) {
     const context = { ...evaluationState }
 
-    for (const conditionId in conditions) {
+    for (const conditionId of Object.keys(conditions)) {
       const propertyName =
         this.schemaVersion === SchemaVersion.V2
           ? generateConditionAlias(conditionId)
@@ -565,6 +565,8 @@ export class FormModel {
         }
       }
     }
+
+    return undefined
   }
 
   /**
@@ -617,6 +619,8 @@ export class FormModel {
 
       return isInvalid
     }
+
+    return undefined
   }
 
   /**
@@ -629,8 +633,10 @@ export class FormModel {
 
       // Stop at page with errors
       if (
-        context.errors?.some(({ name, path }) => {
-          return keys.includes(name) || keys.some((key) => path.includes(key))
+        context.errors?.some(({ name, path: errorPath }) => {
+          return (
+            keys.includes(name) || keys.some((key) => errorPath.includes(key))
+          )
         })
       ) {
         break
@@ -748,12 +754,12 @@ function validateFormPayload(request, page, context, translator) {
 
 /**
  * Validate entire form state
- * @param {FormContextRequest} request
+ * @param {FormContextRequest} _request
  * @param {PageControllerClass} page
  * @param {FormContext} context
  * @returns {FormContext}
  */
-function validateFormState(request, page, context) {
+function validateFormState(_request, page, context) {
   const { errors = [], relevantPages, relevantState } = context
 
   // Exclude current page

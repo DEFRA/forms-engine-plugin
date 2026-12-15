@@ -5,9 +5,12 @@ import { getPluginOptions } from '~/src/server/plugins/engine/helpers.js'
 import { createFormTranslator } from '~/src/server/plugins/engine/i18n/createFormTranslator.js'
 import { resolveFormLanguage } from '~/src/server/plugins/engine/i18n/languages.js'
 
+/** Minutes that a form translator stays in the cache */
+const CACHE_TTL_MINUTES = 15
+
 const cache = new LRUCache({
   max: 100,
-  ttl: 1000 * 60 * 15 // 15 minutes
+  ttl: 1000 * 60 * CACHE_TTL_MINUTES
 })
 
 /**

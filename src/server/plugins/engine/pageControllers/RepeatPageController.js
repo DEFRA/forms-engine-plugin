@@ -262,11 +262,11 @@ export class RepeatPageController extends QuestionPageController {
       const list = this.getListFromState(state)
 
       if (!list.length) {
-        const nextPath = redirectPath(`${path}/${randomUUID()}`, {
+        const newItemPath = redirectPath(`${path}/${randomUUID()}`, {
           returnUrl: query.returnUrl
         })
 
-        return super.proceed(request, h, nextPath)
+        return super.proceed(request, h, newItemPath)
       }
 
       const translator = this.getTranslator(request)
@@ -310,11 +310,11 @@ export class RepeatPageController extends QuestionPageController {
       }
 
       if (action === FormAction.AddAnother) {
-        const nextPath = redirectPath(`${path}/${randomUUID()}`, {
+        const newItemPath = redirectPath(`${path}/${randomUUID()}`, {
           returnUrl: query.returnUrl
         })
 
-        return super.proceed(request, h, nextPath)
+        return super.proceed(request, h, newItemPath)
       }
 
       // Check if this is a save-and-exit action

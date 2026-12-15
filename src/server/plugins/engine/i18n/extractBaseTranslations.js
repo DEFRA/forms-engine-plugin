@@ -31,13 +31,19 @@ export function extractBaseTranslations(def) {
 
     if (hasComponentsEvenIfNoNext(page)) {
       for (const component of page.components) {
-        if (!component.id) continue
+        if (!component.id) {
+          continue
+        }
 
         /** @type {BaseTranslations['components'][string]} */
         const entry = {}
 
-        if (component.title) entry.title = component.title
-        if ('hint' in component && component.hint) entry.hint = component.hint
+        if (component.title) {
+          entry.title = component.title
+        }
+        if ('hint' in component && component.hint) {
+          entry.hint = component.hint
+        }
         if ('content' in component && component.content) {
           entry.content = component.content
         }

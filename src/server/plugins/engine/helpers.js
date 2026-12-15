@@ -45,7 +45,7 @@ engine.registerFilter(
   /** @param {string} [path] */
   function (path) {
     if (typeof path !== 'string') {
-      return
+      return undefined
     }
 
     const globals = /** @type {GlobalScope} */ (this.context.globals)
@@ -63,14 +63,14 @@ engine.registerFilter(
    */
   function (path, query) {
     if (typeof path !== 'string') {
-      return
+      return undefined
     }
 
     const globals = /** @type {GlobalScope} */ (this.context.globals)
     const page = globals.context.pageMap.get(path)
 
     if (page === undefined) {
-      return
+      return undefined
     }
 
     return getPageHref(page, query)
@@ -79,7 +79,7 @@ engine.registerFilter(
 
 engine.registerFilter('field', function (/** @type {string} */ name) {
   if (typeof name !== 'string') {
-    return
+    return undefined
   }
 
   const globals = /** @type {GlobalScope} */ (this.context.globals)
@@ -90,14 +90,14 @@ engine.registerFilter('field', function (/** @type {string} */ name) {
 
 engine.registerFilter('answer', function (/** @type {string} */ name) {
   if (typeof name !== 'string') {
-    return
+    return undefined
   }
 
   const globals = /** @type {GlobalScope} */ (this.context.globals)
   const component = globals.context.componentMap.get(name)
 
   if (!component?.isFormComponent) {
-    return
+    return undefined
   }
 
   const field = /** @type {Field} */ (component)
@@ -161,6 +161,8 @@ export function encodeUrl(link) {
       throw err
     }
   }
+
+  return undefined
 }
 
 /**
@@ -207,8 +209,8 @@ export function redirectPath(nextUrl, query = {}) {
 
   // Filter string query params only
   const params = Object.entries(query).filter(
-    /** @returns {query is [string, string]} */
-    (query) => typeof query[1] === 'string'
+    /** @returns {entry is [string, string]} */
+    (entry) => typeof entry[1] === 'string'
   )
 
   // Build URL with relative path support
@@ -266,7 +268,7 @@ export function getPage(model, request) {
  */
 export function findPage(model, path) {
   const findPath = `/${normalisePath(path)}`
-  return model?.pages.find(({ path }) => path === findPath)
+  return model?.pages.find(({ path: pagePath }) => pagePath === findPath)
 }
 
 /**
@@ -274,8 +276,8 @@ export function findPage(model, path) {
  */
 export function getStartPath(model) {
   if (model?.engine === Engine.V2) {
-    const startPath = normalisePath(model.def.pages.at(0)?.path)
-    return startPath ? `/${startPath}` : ControllerPath.Start
+    const firstPagePath = normalisePath(model.def.pages.at(0)?.path)
+    return firstPagePath ? `/${firstPagePath}` : ControllerPath.Start
   }
 
   const startPath = normalisePath(model?.def.startPage)
@@ -323,7 +325,7 @@ export function checkEmailAddressForLiveFormSubmission(
  */
 export function getErrors(details, language) {
   if (!details?.length) {
-    return
+    return undefined
   }
 
   return details.map((detail) => getError(detail, language))
@@ -342,8 +344,8 @@ export function getError(detail, language) {
 
   const text = message.replace(
     /\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d\.\d+([+-][0-2]\d:[0-5]\d|Z)/,
-    (text) =>
-      format(parseISO(text), 'd MMMM yyyy', {
+    (isoDate) =>
+      format(parseISO(isoDate), 'd MMMM yyyy', {
         locale: toLanguageLocale(language)
       })
   )

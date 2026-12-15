@@ -137,8 +137,8 @@ export class UkAddressField extends FormComponent {
     }
 
     return Object.entries(value)
-      .filter(([key, value]) => key !== 'uprn' && Boolean(value))
-      .map(([, value]) => value)
+      .filter(([key, partValue]) => key !== 'uprn' && Boolean(partValue))
+      .map(([, partValue]) => partValue)
   }
 
   /**

@@ -12,6 +12,9 @@ import {
 
 const designerUrl = config.get('designerUrl')
 
+/** Days that the file download links in the email stay valid */
+const FILE_EXPIRY_DAYS = 90
+
 /**
  * @param {FormContext} _context
  * @param {DetailItem[]} items
@@ -40,7 +43,7 @@ export function format(
   const now = new Date()
   const formattedNow = `${dateFormat(now, 'h:mmaaa')} on ${dateFormat(now, 'd MMMM yyyy')}`
 
-  const fileExpiryDate = addDays(now, 90)
+  const fileExpiryDate = addDays(now, FILE_EXPIRY_DAYS)
   const formattedExpiryDate = `${dateFormat(fileExpiryDate, 'h:mmaaa')} on ${dateFormat(fileExpiryDate, 'eeee d MMMM yyyy')}`
 
   /** @type {string[]} */
@@ -66,10 +69,12 @@ export function format(
     lines.push(`## ${label}\n`)
 
     if ('subItems' in item) {
-      const filename = escapeMarkdown(`Download ${label} (CSV)`)
+      const repeaterFilename = escapeMarkdown(`Download ${label} (CSV)`)
       const fileId = files.repeaters[item.name]
 
-      lines.push(`[${filename}](${designerUrl}/file-download/${fileId})\n`)
+      lines.push(
+        `[${repeaterFilename}](${designerUrl}/file-download/${fileId})\n`
+      )
     } else {
       lines.push(
         getAnswer(item.field, item.state, { format: 'email' }, translator)

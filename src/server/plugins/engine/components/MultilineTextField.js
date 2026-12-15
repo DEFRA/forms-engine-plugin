@@ -175,6 +175,16 @@ export class MultilineTextField extends FormComponent {
 }
 
 /**
+ * Count the number of words in the given text
+ * @see GOV.UK Frontend {@link https://github.com/alphagov/govuk-frontend/blob/v5.4.0/packages/govuk-frontend/src/govuk/components/character-count/character-count.mjs#L343 | Character count `maxwords` implementation}
+ * @param {string} text
+ */
+function count(text) {
+  const tokens = text.match(/\S+/g) ?? []
+  return tokens.length
+}
+
+/**
  * @param {MultilineTextField} component
  */
 function getValidatorMaxWords(component) {
@@ -194,16 +204,6 @@ function getValidatorMaxWords(component) {
     return custom
       ? helpers.message({ custom }, { limit })
       : helpers.error('string.maxWords', { limit })
-  }
-
-  /**
-   * Count the number of words in the given text
-   * @see GOV.UK Frontend {@link https://github.com/alphagov/govuk-frontend/blob/v5.4.0/packages/govuk-frontend/src/govuk/components/character-count/character-count.mjs#L343 | Character count `maxwords` implementation}
-   * @param {string} text
-   */
-  function count(text) {
-    const tokens = text.match(/\S+/g) ?? []
-    return tokens.length
   }
 
   return validator

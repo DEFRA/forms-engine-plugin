@@ -250,10 +250,10 @@ export class QuestionPageController extends PageController {
   }
 
   /**
-   * @param {AnyFormRequest} request
+   * @param {AnyFormRequest} _request
    * @param {FormContext} context
    */
-  getRelevantPath(request, context) {
+  getRelevantPath(_request, context) {
     const { paths } = context
 
     const startPath = this.getStartPath()
@@ -364,12 +364,12 @@ export class QuestionPageController extends PageController {
   }
 
   /**
-   * @param {FormContextRequest} request
-   * @param {FormSubmissionState} state
+   * @param {FormContextRequest} _request
+   * @param {FormSubmissionState} _state
    * @param {FormPayload} payload
    * @returns {FormState}
    */
-  getStateFromValidForm(request, state, payload) {
+  getStateFromValidForm(_request, _state, payload) {
     return this.collection.getStateFromValidForm(payload)
   }
 
@@ -601,7 +601,7 @@ export class QuestionPageController extends PageController {
 
     // No back link
     if (!backPath) {
-      return
+      return undefined
     }
 
     // Default back link
