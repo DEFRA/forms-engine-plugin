@@ -12,6 +12,9 @@ import {
 import { buildValidationMessages } from '~/src/server/plugins/engine/i18n/buildValidationMessages.js'
 import { messageTemplate } from '~/src/server/plugins/engine/pageControllers/validationOptions.js'
 
+/** Heading level that the declaration content starts at when it is the only content on the page */
+const HEADER_START_LEVEL = 2
+
 /** Heading level that the declaration content starts at when other questions or guidance sit above it on the page */
 const NESTED_HEADER_START_LEVEL = 3
 
@@ -87,7 +90,9 @@ export class DeclarationField extends FormComponent {
       (comp, idx) => comp.type === ComponentType.Markdown && idx === 0
     )
     this.headerStartLevel =
-      numOfQuestionsOnPage < 2 && !hasGuidance ? 2 : NESTED_HEADER_START_LEVEL
+      numOfQuestionsOnPage < 2 && !hasGuidance
+        ? HEADER_START_LEVEL
+        : NESTED_HEADER_START_LEVEL
   }
 
   /**
