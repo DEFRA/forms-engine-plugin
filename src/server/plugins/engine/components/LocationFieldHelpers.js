@@ -215,15 +215,17 @@ export function getLocationFieldViewModel(component, viewModel, context) {
   }
 
   if (component.options.instructionText) {
-    const { t, tComponent } = translator
+    const { tComponent } = translator
 
     return {
       ...result,
-      instructionSummary: t('components.locationFieldBase.howToFind'),
+      instructionSummary: translator.t(
+        'components.locationFieldBase.howToFind'
+      ),
       instructionText:
         tComponent(component.def, 'instructionText') ||
         component.options.instructionText,
-      t
+      t: translator.t
     }
   }
 
