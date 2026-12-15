@@ -9,31 +9,11 @@ const PATTERN_MESSAGE_KEY = 'components.nationalGridField.pattern'
 /** Translation key for the message shown when the value is missing */
 const REQUIRED_MESSAGE_KEY = 'components.nationalGridField.required'
 
-/** Grid squares that start with S or N, such as ST or NY */
-const S_N_SQUARES = '(([sS]|[nN])[a-hA-Hj-zJ-Z])'
-
-/** Grid squares that start with T or O, such as TQ or OV */
-const T_O_SQUARES = '(([tT]|[oO])[abfglmqrvwABFGLMQRVW])'
-
-/** Grid squares that start with H, such as HU */
-const H_SQUARES = '([hH][l-zL-Z])'
-
-/** Grid squares that start with J, such as JM */
-const J_SQUARES = '([jJ][lmqrvwLMQRVW])'
-
-/** The two letters of any valid OS grid square */
-const GRID_SQUARE_LETTERS = `(${[S_N_SQUARES, T_O_SQUARES, H_SQUARES, J_SQUARES].join('|')})`
-
-/** Two blocks of 4 digits, with an optional space between them */
-const DIGIT_BLOCKS = String.raw`\s?([0-9]{4})\s?([0-9]{4})`
-
-/**
- * OS national grid field number (NGFR): 2 letters and 8 digits in 2 blocks
- * of 4, such as ST 6789 6789
- */
-const NATIONAL_GRID_FIELD_NUMBER_PATTERN = new RegExp(
-  `^${GRID_SQUARE_LETTERS}${DIGIT_BLOCKS}$`
-)
+// Regex for OS national grid field references (NGFR)
+// Validates specific valid OS grid letter combinations with:
+// - 2 letters & 8 digits in 2 blocks of 4 e.g. ST 6789 6789
+const NATIONAL_GRID_FIELD_NUMBER_PATTERN =
+  /^((([sS]|[nN])[a-hA-Hj-zJ-Z])|(([tT]|[oO])[abfglmqrvwABFGLMQRVW])|([hH][l-zL-Z])|([jJ][lmqrvwLMQRVW]))\s?([0-9]{4})\s?([0-9]{4})$/
 
 export class NationalGridFieldNumberField extends LocationFieldBase {
   /** @type {NationalGridFieldNumberFieldComponent['options']} */

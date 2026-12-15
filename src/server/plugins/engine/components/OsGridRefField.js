@@ -10,41 +10,14 @@ const PATTERN_MESSAGE_KEY = 'components.osGridRefField.pattern'
 /** Translation key for the message shown when the value is missing */
 const REQUIRED_MESSAGE_KEY = 'components.osGridRefField.required'
 
-/** Grid squares that start with S or N, such as ST or NY */
-const S_N_SQUARES = '(([sS]|[nN])[a-hA-Hj-zJ-Z])'
-
-/** Grid squares that start with T or O, such as TQ or OV */
-const T_O_SQUARES = '(([tT]|[oO])[abfglmqrvwABFGLMQRVW])'
-
-/** Grid squares that start with H, such as HU */
-const H_SQUARES = '([hH][l-zL-Z])'
-
-/** Grid squares that start with J, such as JM */
-const J_SQUARES = '([jJ][lmqrvwLMQRVW])'
-
-/** The two letters of any valid OS grid square */
-const GRID_SQUARE_LETTERS = `(${[S_N_SQUARES, T_O_SQUARES, H_SQUARES, J_SQUARES].join('|')})`
-
-/** Two blocks of 3 digits, with an optional space between them */
-const THREE_DIGIT_BLOCKS = String.raw`([0-9]{3})\s?([0-9]{3})`
-
-/** Two blocks of 4 digits, with an optional space between them */
-const FOUR_DIGIT_BLOCKS = String.raw`([0-9]{4})\s?([0-9]{4})`
-
-/** Two blocks of 5 digits, with an optional space between them */
-const FIVE_DIGIT_BLOCKS = String.raw`([0-9]{5})\s?([0-9]{5})`
-
-/** The digits of a 6, 8 or 10 figure grid reference */
-const DIGIT_BLOCKS = `(${[THREE_DIGIT_BLOCKS, FOUR_DIGIT_BLOCKS, FIVE_DIGIT_BLOCKS].join('|')})`
-
-/**
- * OS national grid reference (NGR): 2 letters, then 6, 8 or 10 digits in 2
- * equal blocks, such as ST 678 678, ST 6789 6789 or SO 12345 12345, with
- * optional spaces between each block
- */
-const OS_GRID_REF_PATTERN = new RegExp(
-  String.raw`^${GRID_SQUARE_LETTERS}\s?${DIGIT_BLOCKS}$`
-)
+// Regex for OS national grid references (NGR)
+// Validates specific valid OS grid letter combinations with:
+// - 2 letters & 6 digits in 2 blocks of 3 e.g. ST 678 678
+// - 2 letters & 8 digits in 2 blocks of 4 e.g. ST 6789 6789
+// - 2 letters & 10 digits in 2 blocks of 5 e.g. SO 12345 12345
+// Optional spaces between each block
+const OS_GRID_REF_PATTERN =
+  /^((([sS]|[nN])[a-hA-Hj-zJ-Z])|(([tT]|[oO])[abfglmqrvwABFGLMQRVW])|([hH][l-zL-Z])|([jJ][lmqrvwLMQRVW]))\s?(([0-9]{3})\s?([0-9]{3})|([0-9]{4})\s?([0-9]{4})|([0-9]{5})\s?([0-9]{5}))$/
 
 export class OsGridRefField extends LocationFieldBase {
   /** @type {OsGridRefFieldComponent['options']} */
