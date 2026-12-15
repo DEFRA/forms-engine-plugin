@@ -6,7 +6,7 @@ import { createFormTranslator } from '~/src/server/plugins/engine/i18n/createFor
 import { resolveFormLanguage } from '~/src/server/plugins/engine/i18n/languages.js'
 
 /** How long a form translator stays in the cache */
-const CACHE_TTL_MS = 1000 * 60 * 15 // 15 minutes
+const CACHE_TTL_MS = 900_000 // 15 minutes
 
 const cache = new LRUCache({
   max: 100,

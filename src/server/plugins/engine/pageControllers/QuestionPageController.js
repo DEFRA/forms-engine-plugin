@@ -37,6 +37,9 @@ import {
 } from '~/src/server/schemas/index.js'
 import { merge } from '~/src/server/services/cacheService.js'
 
+/** Index of the second-to-last item for `Array.prototype.at` */
+const SECOND_TO_LAST = -2
+
 export class QuestionPageController extends PageController {
   /** @type {ComponentCollection} */
   collection
@@ -597,7 +600,7 @@ export class QuestionPageController extends PageController {
     const backPath =
       itemId && !path.endsWith(itemId)
         ? paths.at(-1) // Back to main page
-        : paths.at(-2) // Back to previous page
+        : paths.at(SECOND_TO_LAST) // Back to previous page
 
     // No back link
     if (!backPath) {

@@ -13,6 +13,9 @@ import * as defaultServices from '~/src/server/plugins/engine/services/index.js'
 import { FormStatus } from '~/src/server/routes/types.js'
 import { resolveLanguage } from '~/src/server/utils/utils.js'
 
+/** Index of the second-to-last item for `Array.prototype.at` */
+const SECOND_TO_LAST = -2
+
 /**
  * @typedef {FormStatus | 'preview'} JourneyState
  */
@@ -243,7 +246,7 @@ export function getFirstJourneyPage(context) {
   }
 
   const lastPageReached = context.relevantPages.at(-1)
-  const penultimatePageReached = context.relevantPages.at(-2)
+  const penultimatePageReached = context.relevantPages.at(SECOND_TO_LAST)
 
   if (
     lastPageReached instanceof TerminalPageController &&
