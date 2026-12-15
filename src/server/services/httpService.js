@@ -1,4 +1,5 @@
 import Wreck from '@hapi/wreck'
+import { StatusCodes } from 'http-status-codes'
 
 import { applyTraceHeaders } from '~/src/server/utils/utils.js'
 
@@ -26,7 +27,11 @@ export const request = async (method, url, options) => {
       Wreck[method](url, mergedOptions)
     )
 
-  if (!res.statusCode || res.statusCode < 200 || res.statusCode > 299) {
+  if (
+    !res.statusCode ||
+    res.statusCode < StatusCodes.OK.valueOf() ||
+    res.statusCode >= StatusCodes.MULTIPLE_CHOICES.valueOf()
+  ) {
     return { res, error: payload || new Error('Unknown error') }
   }
 

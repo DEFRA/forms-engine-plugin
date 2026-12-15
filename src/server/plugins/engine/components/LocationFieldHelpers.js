@@ -34,7 +34,7 @@ export function joinWithAnd(items, translator) {
   }
 
   const leading = items.slice(0, -1).join(', ')
-  const last = items[items.length - 1]
+  const last = items.at(-1)
   return `${leading} ${and} ${last}`
 }
 
@@ -140,10 +140,18 @@ export function getLocationFieldViewModel(component, viewModel, context) {
      * @returns {DateInputItem}
      */
     ({ model }) => {
-      let { label, type, value, classes, prefix, suffix, errorMessage } = model
+      let {
+        label: itemLabel,
+        type,
+        value,
+        classes,
+        prefix,
+        suffix,
+        errorMessage
+      } = model
 
-      if (label) {
-        label.toString = () => label.text
+      if (itemLabel) {
+        itemLabel.toString = () => itemLabel.text
       }
 
       if (!isFormValue(value)) {
@@ -152,7 +160,7 @@ export function getLocationFieldViewModel(component, viewModel, context) {
 
       /** @type {DateInputItem} */
       const baseItem = {
-        label,
+        label: itemLabel,
         id: model.id,
         name: model.name,
         type,
@@ -207,15 +215,15 @@ export function getLocationFieldViewModel(component, viewModel, context) {
   }
 
   if (component.options.instructionText) {
-    const { t, tComponent } = translator
+    const { t: translate, tComponent } = translator
 
     return {
       ...result,
-      instructionSummary: t('components.locationFieldBase.howToFind'),
+      instructionSummary: translate('components.locationFieldBase.howToFind'),
       instructionText:
         tComponent(component.def, 'instructionText') ||
         component.options.instructionText,
-      t
+      t: translate
     }
   }
 

@@ -7,6 +7,12 @@ import JoiBase from 'joi'
 import { countriesValidate } from '~/src/server/plugins/map/routes/index.js'
 import { CountryMap } from '~/src/server/plugins/map/types.js'
 
+/** Fewest coordinate points that a polygon ring can have */
+const POLYGON_RING_MIN_POINTS = 3
+
+/** Maximum number of features when the component schema sets no maximum */
+const DEFAULT_MAX_FEATURES = 50
+
 const Joi = /** @type {JoiBase.Root} */ (
   JoiBase.extend({
     type: 'array',
@@ -74,7 +80,9 @@ const featureGeometrySchema = /** @type {JoiBase.ObjectSchema<Geometry>} */ (
         },
         {
           is: 'Polygon',
-          then: Joi.array().items(Joi.array().items(coordinatesSchema).min(3))
+          then: Joi.array().items(
+            Joi.array().items(coordinatesSchema).min(POLYGON_RING_MIN_POINTS)
+          )
         }
       ]
     })
@@ -107,7 +115,10 @@ export function determineLimits(def, isOptional) {
       limits.min = 1
     }
 
-    limits.max = typeof constraints?.max === 'number' ? constraints.max : 50
+    limits.max =
+      typeof constraints?.max === 'number'
+        ? constraints.max
+        : DEFAULT_MAX_FEATURES
   }
   return limits
 }

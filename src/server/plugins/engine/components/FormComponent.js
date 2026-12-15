@@ -59,7 +59,7 @@ export class FormComponent extends ComponentBase {
 
     if (collection) {
       const { fields } = collection
-      return [name, ...fields.map(({ name }) => name)]
+      return [name, ...fields.map((nestedField) => nestedField.name)]
     }
 
     return [name]
@@ -135,7 +135,7 @@ export class FormComponent extends ComponentBase {
     )
 
     if (!list?.length) {
-      return
+      return undefined
     }
 
     return list

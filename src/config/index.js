@@ -11,6 +11,9 @@ const isTest = process.env.NODE_ENV === 'test'
 const oneMinute = 1000 * 60
 const oneHour = oneMinute * 60
 
+/** Minutes that a confirmation page session lasts by default */
+const CONFIRMATION_SESSION_MINUTES = 20
+
 export const config = convict({
   appDir: {
     format: String,
@@ -115,7 +118,7 @@ export const config = convict({
   },
   confirmationSessionTimeout: {
     format: Number,
-    default: oneMinute * 20,
+    default: oneMinute * CONFIRMATION_SESSION_MINUTES,
     env: 'CONFIRMATION_SESSION_TIMEOUT'
   },
   sessionCookiePassword: /** @type {SchemaObj<string>} */ ({

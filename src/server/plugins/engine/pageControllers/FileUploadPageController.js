@@ -24,6 +24,12 @@ import { joinWithOr } from '~/src/server/utils/utils.js'
 const MAX_UPLOADS = 25
 const CDP_UPLOAD_TIMEOUT_MS = 60000 // 1 minute
 
+/** Retry depth at which the cumulative status-check delay is treated as a timeout */
+const MAX_UPLOAD_STATUS_RETRY_DEPTH = 5
+
+/** Margin taken off the CDP upload timeout when the cumulative retry delay is reported to the user */
+const UPLOAD_TIMEOUT_MARGIN_MS = 5000
+
 /**
  * @param {UploadStatusFileResponse} status
  */
@@ -271,6 +277,8 @@ export class FileUploadPageController extends QuestionPageController {
 
       return errors
     }
+
+    return undefined
   }
 
   /**
@@ -294,8 +302,8 @@ export class FileUploadPageController extends QuestionPageController {
     const { components } = viewModel
 
     // Featured form component
-    const [formComponent] = components.filter(
-      ({ model }) => model.id === fileUpload.name
+    const formComponent = /** @type {ComponentViewModel} */ (
+      components.find(({ model }) => model.id === fileUpload.name)
     )
 
     formComponent.model.upload = {
@@ -398,7 +406,7 @@ export class FileUploadPageController extends QuestionPageController {
       // Using exponential backoff delays:
       // Depth 1: 2000ms, Depth 2: 4000ms, Depth 3: 8000ms, Depth 4: 16000ms, Depth 5+: 30000ms (capped)
       // A depth of 5 (or more) implies cumulative delays roughly reaching 55 seconds.
-      if (depth >= 5) {
+      if (depth >= MAX_UPLOAD_STATUS_RETRY_DEPTH) {
         const err = new Error(
           `Exceeded cumulative retry delay for ${uploadId} (depth: ${depth}). Re-initiating a new upload.`
         )
@@ -408,7 +416,7 @@ export class FileUploadPageController extends QuestionPageController {
         )
         await this.initiateAndStoreNewUpload(request, state)
         throw Boom.gatewayTimeout(
-          `Timed out waiting for ${uploadId} after cumulative retries exceeding ${((CDP_UPLOAD_TIMEOUT_MS - 5000) / 1000).toFixed(0)} seconds`
+          `Timed out waiting for ${uploadId} after cumulative retries exceeding ${((CDP_UPLOAD_TIMEOUT_MS - UPLOAD_TIMEOUT_MARGIN_MS) / 1000).toFixed(0)} seconds`
         )
       }
       const delay = getExponentialBackoffDelay(depth)
@@ -607,6 +615,7 @@ export class FileUploadPageController extends QuestionPageController {
  * @import { PageFileUpload } from '@defra/forms-model'
  * @import { ValidationErrorItem } from 'joi'
  * @import { FormComponent } from '~/src/server/plugins/engine/components/FormComponent.js'
+ * @import { ComponentViewModel } from '~/src/server/plugins/engine/components/types.js'
  * @import { Translator } from '~/src/server/plugins/engine/i18n/types.js'
  * @import { FormModel } from '~/src/server/plugins/engine/models/index.js'
  * @import { AnyFormRequest, FeaturedFormPageViewModel, FileState, FileUpload, FormContext, FormContextRequest, FormSubmissionError, FormSubmissionState, ItemDeletePageViewModel, UploadInitiateResponse, UploadStatusFileResponse } from '~/src/server/plugins/engine/types.js'

@@ -250,10 +250,10 @@ export class QuestionPageController extends PageController {
   }
 
   /**
-   * @param {AnyFormRequest} request
+   * @param {AnyFormRequest} _request
    * @param {FormContext} context
    */
-  getRelevantPath(request, context) {
+  getRelevantPath(_request, context) {
     const { paths } = context
 
     const startPath = this.getStartPath()
@@ -299,11 +299,7 @@ export class QuestionPageController extends PageController {
           // Skip payment pages in the normal page walk.
           // Users reach the payment page via "Pay and submit" on CYA,
           // not by navigating forward through the form.
-          if (isPaymentPage(page.pageDef)) {
-            return false
-          }
-
-          return true
+          return !isPaymentPage(page.pageDef)
         })
 
         return nextPage?.path ?? defaultPath
@@ -364,12 +360,12 @@ export class QuestionPageController extends PageController {
   }
 
   /**
-   * @param {FormContextRequest} request
-   * @param {FormSubmissionState} state
+   * @param {FormContextRequest} _request
+   * @param {FormSubmissionState} _state
    * @param {FormPayload} payload
    * @returns {FormState}
    */
-  getStateFromValidForm(request, state, payload) {
+  getStateFromValidForm(_request, _state, payload) {
     return this.collection.getStateFromValidForm(payload)
   }
 
@@ -601,7 +597,7 @@ export class QuestionPageController extends PageController {
 
     // No back link
     if (!backPath) {
-      return
+      return undefined
     }
 
     // Default back link
@@ -626,7 +622,7 @@ export class QuestionPageController extends PageController {
       const { t } = translator
 
       if (action?.startsWith(FormAction.External)) {
-        return await this.dispatchExternal(request, h, context)
+        return this.dispatchExternal(request, h, context)
       }
 
       /**
@@ -722,7 +718,7 @@ export class QuestionPageController extends PageController {
     const { state, isPreview } = checkFormStatus(request.params)
     const isLive = state === FormStatus.Live
 
-    return await selectedComponent.dispatcher(request, h, {
+    return selectedComponent.dispatcher(request, h, {
       component,
       controller: this,
       sourceUrl: `${request.url.pathname}${request.url.search}`,

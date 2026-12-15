@@ -1,4 +1,5 @@
 import { getErrorMessage } from '@defra/forms-model'
+import { StatusCodes } from 'http-status-codes'
 import Joi from 'joi'
 
 import { getUploadStatus } from '~/src/server/plugins/engine/services/uploadService.js'
@@ -15,7 +16,9 @@ export async function getHandler(request, h) {
     const status = await getUploadStatus(uploadId)
 
     if (!status) {
-      return h.response({ error: 'Status check failed' }).code(400)
+      return h
+        .response({ error: 'Status check failed' })
+        .code(StatusCodes.BAD_REQUEST)
     }
 
     return h.response({
@@ -26,7 +29,9 @@ export async function getHandler(request, h) {
       err,
       `[uploadStatusFailed] Upload status check failed for uploadId: ${uploadId} - ${getErrorMessage(err)}`
     )
-    return h.response({ error: 'Status check error' }).code(500)
+    return h
+      .response({ error: 'Status check error' })
+      .code(StatusCodes.INTERNAL_SERVER_ERROR)
   }
 }
 

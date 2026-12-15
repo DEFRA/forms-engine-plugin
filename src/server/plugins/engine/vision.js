@@ -1,6 +1,6 @@
-import { existsSync } from 'fs'
-import { dirname, join } from 'path'
-import { fileURLToPath } from 'url'
+import { existsSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import vision from '@hapi/vision'
 import nunjucks from 'nunjucks'
@@ -48,8 +48,10 @@ export async function registerVision(server, pluginOptions) {
           compile: (path, compileOptions) => {
             const template = nunjucks.compile(path, compileOptions.environment)
 
-            return /** @param {object | undefined} context */ (context) => {
-              return template.render(context)
+            return /** @param {object | undefined} renderContext */ (
+              renderContext
+            ) => {
+              return template.render(renderContext)
             }
           },
           /**

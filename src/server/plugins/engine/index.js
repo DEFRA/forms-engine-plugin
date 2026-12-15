@@ -1,7 +1,6 @@
 import { markdownToHtml } from '@defra/forms-model'
 
 import { engine } from '~/src/server/plugins/engine/helpers.js'
-import { plugin } from '~/src/server/plugins/engine/plugin.js'
 import {
   checkComponentTemplates,
   checkErrorTemplates,
@@ -12,6 +11,7 @@ import {
 import * as filters from '~/src/server/plugins/nunjucks/filters/index.js'
 
 export { getPageHref } from '~/src/server/plugins/engine/helpers.js'
+export { plugin as default } from '~/src/server/plugins/engine/plugin.js'
 export { context } from '~/src/server/plugins/nunjucks/context.js'
 export {
   getFirstJourneyPage,
@@ -84,8 +84,6 @@ export const prepareNunjucksEnvironment = function (env, pluginOptions) {
     })
   }
 }
-
-export default plugin
 
 /**
  * @import { Environment } from 'nunjucks'

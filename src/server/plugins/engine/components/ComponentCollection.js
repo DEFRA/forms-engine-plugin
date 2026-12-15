@@ -105,7 +105,7 @@ export class ComponentCollection {
 
       if (collection) {
         const { fields } = collection
-        return [name, ...fields.map(({ name }) => name)]
+        return [name, ...fields.map((nestedField) => nestedField.name)]
       }
 
       return [name]
@@ -368,7 +368,7 @@ export class ComponentCollection {
     const { fields } = this
 
     if (!errors?.length) {
-      return
+      return undefined
     }
 
     /** @type {FormSubmissionError[]} */
@@ -383,7 +383,7 @@ export class ComponentCollection {
     }
 
     if (!list.length) {
-      return
+      return undefined
     }
 
     return list

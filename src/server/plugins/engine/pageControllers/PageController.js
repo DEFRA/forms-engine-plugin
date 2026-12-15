@@ -186,7 +186,7 @@ export class PageController {
    * @returns {(request: FormRequest, context: FormContext, h: FormResponseToolkit) => ReturnType<Lifecycle.Method<FormRequestRefs>>}
    */
   makeGetRouteHandler() {
-    return (request, context, h) => {
+    return (request, _context, h) => {
       const { viewModel, viewName } = this
       const { t } = this.getTranslator(request)
       return h.view(viewName, {

@@ -1,5 +1,6 @@
 import { hasFormComponents, slugSchema } from '@defra/forms-model'
 import Boom from '@hapi/boom'
+import { StatusCodes } from 'http-status-codes'
 import Joi from 'joi'
 
 import {
@@ -173,7 +174,11 @@ export function makePostHandler(preparePageEventRequestOptions, onRequest) {
 function isSuccessful(response) {
   const { statusCode } = response
 
-  return !Boom.isBoom(response) && statusCode >= 200 && statusCode < 400
+  return (
+    !Boom.isBoom(response) &&
+    statusCode >= StatusCodes.OK.valueOf() &&
+    statusCode < StatusCodes.BAD_REQUEST.valueOf()
+  )
 }
 
 /**

@@ -102,7 +102,7 @@ export class UkAddressField extends FormComponent {
           name: `${name}__postcode`,
           title: 'components.addressField.postcode',
           schema: {
-            regex: '^[a-zA-Z]{1,2}\\d[a-zA-Z\\d]?\\s?\\d[a-zA-Z]{2}$'
+            regex: String.raw`^[a-zA-Z]{1,2}\d[a-zA-Z\d]?\s?\d[a-zA-Z]{2}$`
           },
           options: {
             autocomplete: 'postal-code',
@@ -137,8 +137,8 @@ export class UkAddressField extends FormComponent {
     }
 
     return Object.entries(value)
-      .filter(([key, value]) => key !== 'uprn' && Boolean(value))
-      .map(([, value]) => value)
+      .filter(([key, partValue]) => key !== 'uprn' && Boolean(partValue))
+      .map(([, partValue]) => partValue)
   }
 
   /**

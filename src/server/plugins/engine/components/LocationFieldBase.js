@@ -50,11 +50,10 @@ export class LocationFieldBase extends FormComponent {
   /**
    * @abstract
    * @protected
-   * @param {Translator | undefined} translator
+   * @param {Translator | undefined} _translator
    * @returns {ValidationConfig}
    */
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the stub keeps the parameter that subclasses implement
-  getValidationConfig(translator) {
+  getValidationConfig(_translator) {
     throw new Error('Not implemented')
   }
 
@@ -112,12 +111,12 @@ export class LocationFieldBase extends FormComponent {
         'string.pattern.base'
       ]
 
-      const messages = messageKeys.reduce((acc, key) => {
+      const customMessages = messageKeys.reduce((acc, key) => {
         acc[key] = message
         return acc
       }, /** @type {LanguageMessages} */ ({}))
 
-      formSchema = formSchema.messages(messages)
+      formSchema = formSchema.messages(customMessages)
     } else if (locationOptions.customValidationMessages) {
       formSchema = formSchema.messages(locationOptions.customValidationMessages)
     }

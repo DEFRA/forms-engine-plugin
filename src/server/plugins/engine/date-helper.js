@@ -1,5 +1,11 @@
 import { parse, startOfToday } from 'date-fns'
 
+/** Smallest year with four digits */
+const MIN_FOUR_DIGIT_YEAR = 1000
+
+/** Largest year with four digits */
+const MAX_FOUR_DIGIT_YEAR = 9999
+
 /**
  * This function is just a wrapper for startOfToday() but, since it's in a separate file, allows
  * the function to be easily mocked for unit testing.
@@ -18,8 +24,12 @@ export function todayAsDateOnly() {
  * @param {Date} referenceDate
  */
 export function parseStrictDate(dateObj, dateStr, formatStr, referenceDate) {
-  if (!dateObj.year || dateObj.year < 1000 || dateObj.year > 9999) {
-    return NaN
+  if (
+    !dateObj.year ||
+    dateObj.year < MIN_FOUR_DIGIT_YEAR ||
+    dateObj.year > MAX_FOUR_DIGIT_YEAR
+  ) {
+    return Number.NaN
   }
 
   return parse(dateStr, formatStr, referenceDate)

@@ -92,10 +92,10 @@ export class ListFormComponent extends FormComponent {
   ) {
     const { items } = this
 
-    const values = [value ?? []].flat()
+    const values = new Set([value ?? []].flat())
 
     return items
-      .filter((item) => values.includes(item.value))
+      .filter((item) => values.has(item.value))
       .map((item) => translator.tListItem(item, 'text') || item.text)
       .join(', ')
   }

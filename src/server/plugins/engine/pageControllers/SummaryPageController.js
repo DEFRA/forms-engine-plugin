@@ -148,11 +148,11 @@ export class SummaryPageController extends QuestionPageController {
 
   /**
    * @private
-   * @param {PaymentField} paymentField
+   * @param {PaymentField} _paymentField
    * @param {NonNullable<ReturnType<PaymentField['getPaymentStateFromState']>>} paymentState
    * @param {Translator} translator
    */
-  buildPaymentDetails(paymentField, paymentState, translator) {
+  buildPaymentDetails(_paymentField, paymentState, translator) {
     const { t } = translator
     const rows = [
       {
@@ -440,7 +440,7 @@ export class SummaryPageController extends QuestionPageController {
     return {
       ext: {
         onPreHandler: {
-          method(request, h) {
+          method(_request, h) {
             return h.continue
           }
         }
@@ -611,13 +611,11 @@ export function getFormSubmissionData(
   model,
   translator = context.translator ?? model.createTranslator()
 ) {
-  const items = context.relevantPages
-    .map(({ href }) =>
-      details.flatMap(({ items }) =>
-        items.filter(({ page }) => page.href === href)
-      )
+  const items = context.relevantPages.flatMap(({ href }) =>
+    details.flatMap(({ items: detailItems }) =>
+      detailItems.filter(({ page }) => page.href === href)
     )
-    .flat()
+  )
 
   const paymentItems = getPaymentFieldItems(context, translator, model)
 

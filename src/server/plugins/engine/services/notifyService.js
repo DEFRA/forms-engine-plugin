@@ -30,7 +30,7 @@ export async function submit(
   formMetadata
 ) {
   if (!templateId) {
-    return Promise.resolve()
+    return
   }
 
   const logTags = ['submit', 'email']

@@ -190,11 +190,13 @@ export function buildConditionEvaluations(model, context) {
 
       const references = collectReferences(model, conditionDef, evaluationState)
 
-      return {
-        conditionId: conditionDef.id,
-        outcome,
-        references: [...references.values()]
-      }
+      return [
+        {
+          conditionId: conditionDef.id,
+          outcome,
+          references: [...references.values()]
+        }
+      ]
     })
 }
 

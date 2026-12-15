@@ -18,6 +18,18 @@ import {
 import { t as tPlugin } from '~/src/server/plugins/engine/i18n/index.js'
 import { messageTemplate } from '~/src/server/plugins/engine/pageControllers/validationOptions.js'
 
+/** Default minimum latitude: the southern edge of the UK */
+const UK_LATITUDE_MIN = 49.85
+
+/** Default maximum latitude: the northern edge of the UK */
+const UK_LATITUDE_MAX = 60.859
+
+/** Default minimum longitude: the western edge of the UK */
+const UK_LONGITUDE_MIN = -13.687
+
+/** Default maximum longitude: the eastern edge of the UK */
+const UK_LONGITUDE_MAX = 1.767
+
 // Precision constants
 // UK latitude/longitude requires high precision for accurate location (within ~11mm)
 const DECIMAL_PRECISION = 7 // 7 decimal places
@@ -378,10 +390,10 @@ export class LatLongField extends FormComponent {
    */
   static getMinMax(schema) {
     return {
-      latitudeMin: schema?.latitude?.min ?? 49.85,
-      latitudeMax: schema?.latitude?.max ?? 60.859,
-      longitudeMin: schema?.longitude?.min ?? -13.687,
-      longitudeMax: schema?.longitude?.max ?? 1.767
+      latitudeMin: schema?.latitude?.min ?? UK_LATITUDE_MIN,
+      latitudeMax: schema?.latitude?.max ?? UK_LATITUDE_MAX,
+      longitudeMin: schema?.longitude?.min ?? UK_LONGITUDE_MIN,
+      longitudeMax: schema?.longitude?.max ?? UK_LONGITUDE_MAX
     }
   }
 }

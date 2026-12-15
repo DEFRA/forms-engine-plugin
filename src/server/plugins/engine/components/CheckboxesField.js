@@ -37,9 +37,7 @@ export class CheckboxesField extends SelectionControlField {
     const { options, schema } = def
 
     let formSchema =
-      type === 'string'
-        ? /** @type {ArraySchema<string[]>} */ (joi.array())
-        : /** @type {ArraySchema<number[]>} */ (joi.array())
+      /** @type {ArraySchema<string[]> | ArraySchema<number[]>} */ (joi.array())
 
     const itemsSchema = joi[type]()
       .valid(...this.values)

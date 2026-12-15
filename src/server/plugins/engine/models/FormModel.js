@@ -23,7 +23,7 @@ import joi from 'joi'
 
 import { logger } from '~/src/server/common/helpers/logging/logger.js'
 import { EN_GB } from '~/src/server/constants.js'
-import {} from '~/src/server/plugins/engine/components/YesNoField.js'
+import '~/src/server/plugins/engine/components/YesNoField.js'
 import { hasListFormField } from '~/src/server/plugins/engine/components/helpers/components.js'
 import { todayAsDateOnly } from '~/src/server/plugins/engine/date-helper.js'
 import {
@@ -362,7 +362,7 @@ export class FormModel {
   toConditionContext(evaluationState, conditions) {
     const context = { ...evaluationState }
 
-    for (const conditionId in conditions) {
+    for (const conditionId of Object.keys(conditions)) {
       const propertyName =
         this.schemaVersion === SchemaVersion.V2
           ? generateConditionAlias(conditionId)
@@ -533,7 +533,7 @@ export class FormModel {
   assignRelevantState(context, page) {
     // Copy relevant state by expected keys
     for (const key of page.keys) {
-      if (typeof context.state[key] !== 'undefined') {
+      if (context.state[key] !== undefined) {
         context.relevantState[key] = context.state[key]
       }
     }
@@ -557,14 +557,15 @@ export class FormModel {
 
       // Filter out YesNo as they can't be conditional
       if (list !== undefined && field.type !== ComponentType.YesNoField) {
-        const hasOptionalItems =
-          list.items.filter((item) => item.condition).length > 0
+        const hasOptionalItems = list.items.some((item) => item.condition)
 
         if (hasOptionalItems) {
           return this.fieldStateIsInvalid(context, field, list, translator)
         }
       }
     }
+
+    return undefined
   }
 
   /**
@@ -577,13 +578,15 @@ export class FormModel {
   fieldStateIsInvalid(context, field, list, translator) {
     const { evaluationState, state } = context
 
-    const validValues = list.items
-      .filter((item) =>
-        item.condition
-          ? this.conditions[item.condition]?.fn(evaluationState)
-          : true
-      )
-      .map((item) => item.value)
+    const validValues = new Set(
+      list.items
+        .filter((item) =>
+          item.condition
+            ? this.conditions[item.condition]?.fn(evaluationState)
+            : true
+        )
+        .map((item) => item.value)
+    )
 
     // Get the field state
     const fieldState = field.getFormValueFromState(state)
@@ -595,9 +598,9 @@ export class FormModel {
       // Check if any saved state value(s) are still valid
       // and return true if any are invalid
       if (isArray) {
-        isInvalid = !fieldState.every((item) => validValues.includes(item))
+        isInvalid = !fieldState.every((item) => validValues.has(item))
       } else {
-        isInvalid = !validValues.includes(fieldState)
+        isInvalid = !validValues.has(fieldState)
       }
 
       if (isInvalid) {
@@ -617,6 +620,8 @@ export class FormModel {
 
       return isInvalid
     }
+
+    return undefined
   }
 
   /**
@@ -629,8 +634,10 @@ export class FormModel {
 
       // Stop at page with errors
       if (
-        context.errors?.some(({ name, path }) => {
-          return keys.includes(name) || keys.some((key) => path.includes(key))
+        context.errors?.some(({ name, path: errorPath }) => {
+          return (
+            keys.includes(name) || keys.some((key) => errorPath.includes(key))
+          )
         })
       ) {
         break
@@ -748,12 +755,12 @@ function validateFormPayload(request, page, context, translator) {
 
 /**
  * Validate entire form state
- * @param {FormContextRequest} request
+ * @param {FormContextRequest} _request
  * @param {PageControllerClass} page
  * @param {FormContext} context
  * @returns {FormContext}
  */
-function validateFormState(request, page, context) {
+function validateFormState(_request, page, context) {
   const { errors = [], relevantPages, relevantState } = context
 
   // Exclude current page
@@ -784,7 +791,7 @@ function getReferenceNumber(state) {
     !state.$$__referenceNumber ||
     typeof state.$$__referenceNumber !== 'string'
   ) {
-    throw Error('Reference number not found in form state')
+    throw new Error('Reference number not found in form state')
   }
 
   return state.$$__referenceNumber

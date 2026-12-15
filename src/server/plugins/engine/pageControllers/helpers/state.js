@@ -105,7 +105,7 @@ export function checkSaveAndExitRepeater(context, model) {
       context.state[STATE_NOT_YET_VALIDATED]
     )
   if (!potentiallyInvalidState) {
-    return
+    return undefined
   }
 
   const originalPath = potentiallyInvalidState[CURRENT_PAGE_PATH_KEY]

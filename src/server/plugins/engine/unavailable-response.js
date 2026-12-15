@@ -1,3 +1,5 @@
+import { StatusCodes } from 'http-status-codes'
+
 import { isOfflineBoom } from '~/src/server/plugins/engine/form-availability.js'
 import { unavailableViewModel } from '~/src/server/plugins/engine/models/unavailable-view-model.js'
 import { resolveLanguage } from '~/src/server/utils/utils.js'
@@ -32,7 +34,7 @@ export function registerUnavailableResponse(server) {
         )
         .header('Cache-Control', 'no-store, no-cache, must-revalidate')
         .header('X-Robots-Tag', 'noindex, nofollow')
-        .code(200)
+        .code(StatusCodes.OK)
         .takeover()
     }
   )

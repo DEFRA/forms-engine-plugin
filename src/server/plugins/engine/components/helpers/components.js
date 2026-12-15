@@ -241,16 +241,18 @@ export function createComponent(def, options) {
 export function getAnswer(
   field,
   state,
-  options = { format: 'summary' },
+  options,
   translator = field.model.createTranslator()
 ) {
+  const format = options === undefined ? 'summary' : options.format
+
   // Use escaped display text for GOV.UK Notify emails
-  if (options.format === 'email') {
+  if (format === 'email') {
     return getAnswerMarkdown(field, state, { format: 'email' }, translator)
   }
 
   // Use context value for submission data
-  if (options.format === 'data') {
+  if (format === 'data') {
     const context = field.getContextValueFromState(state)
     return context?.toString() ?? ''
   }
@@ -287,9 +289,10 @@ export function getAnswer(
 export function getAnswerMarkdown(
   field,
   state,
-  options = { format: 'summary' },
+  options,
   translator = field.model.createTranslator()
 ) {
+  const format = options === undefined ? 'summary' : options.format
   const answer = field.getDisplayStringFromState(state, translator)
 
   // Use escaped display text
@@ -314,8 +317,8 @@ export function getAnswerMarkdown(
       })
       .join('')
   } else if (field instanceof ListFormComponent) {
-    const values = [field.getContextValueFromState(state)].flat()
-    const items = field.items.filter(({ value }) => values.includes(value))
+    const values = new Set([field.getContextValueFromState(state)].flat())
+    const items = field.items.filter(({ value }) => values.has(value))
 
     // Skip empty values
     if (!items.length) {
@@ -340,7 +343,7 @@ export function getAnswerMarkdown(
 
         // Append raw values in parentheses
         // e.g. `* None of the above (false)`
-        return options.format === 'email' &&
+        return format === 'email' &&
           `${item.value}`.toLowerCase() !== item.text.toLowerCase()
           ? `${line} ${value}\n`
           : `${line}\n`

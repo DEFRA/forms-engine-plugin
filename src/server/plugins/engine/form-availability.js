@@ -45,7 +45,9 @@ export function assertFormAvailable(
  * @returns {err is Boom.Boom<OfflineBoomData> & { data: OfflineBoomData }}
  */
 export function isOfflineBoom(err) {
-  if (!Boom.isBoom(err)) return false
+  if (!Boom.isBoom(err)) {
+    return false
+  }
   const data = /** @type {Partial<OfflineBoomData> | null | undefined} */ (
     err.data
   )
