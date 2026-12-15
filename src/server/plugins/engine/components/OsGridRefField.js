@@ -67,7 +67,7 @@ export class OsGridRefField extends LocationFieldBase {
     return [
       {
         type: 'pattern',
-        template: createLowerFirstExpression(t(PATTERN_MESSAGE_KEY, 'en-GB'))
+        template: createLowerFirstExpression(t(PATTERN_MESSAGE_KEY, EN_GB))
       }
     ]
   }
@@ -81,11 +81,11 @@ export class OsGridRefField extends LocationFieldBase {
       baseErrors: [
         {
           type: 'required',
-          template: createLowerFirstExpression(t(REQUIRED_MESSAGE_KEY, 'en-GB'))
+          template: createLowerFirstExpression(t(REQUIRED_MESSAGE_KEY, EN_GB))
         },
         {
           type: 'pattern',
-          template: createLowerFirstExpression(t(PATTERN_MESSAGE_KEY, 'en-GB'))
+          template: createLowerFirstExpression(t(PATTERN_MESSAGE_KEY, EN_GB))
         }
       ],
       advancedSettingsErrors: []
