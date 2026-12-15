@@ -2,7 +2,7 @@
 
 import { lowerFirstPreserveProperNouns } from '~/src/server/plugins/engine/components/helpers/index.js'
 import { buildValidationMessages } from '~/src/server/plugins/engine/i18n/buildValidationMessages.js'
-import { t as translate } from '~/src/server/plugins/engine/i18n/index.js'
+import { t } from '~/src/server/plugins/engine/i18n/index.js'
 
 export const opts = /** @type {ReferenceOptions} */ ({
   functions: {
@@ -17,7 +17,7 @@ export const opts = /** @type {ReferenceOptions} */ ({
  * @type {ValidationMessages}
  */
 export const messageTemplate = buildValidationMessages((key, options) =>
-  translate(key, 'en-GB', options)
+  t(key, 'en-GB', options)
 )
 
 /** @type {LanguageMessagesExt} */
