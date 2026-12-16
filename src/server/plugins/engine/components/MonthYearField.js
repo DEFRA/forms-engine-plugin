@@ -1,6 +1,7 @@
 import { ComponentType } from '@defra/forms-model'
 import { format, isValid, parse } from 'date-fns'
 
+import { ISO_DATE_FORMAT } from '~/src/server/constants.js'
 import { ComponentCollection } from '~/src/server/plugins/engine/components/ComponentCollection.js'
 import {
   FormComponent,
@@ -141,7 +142,7 @@ export class MonthYearField extends FormComponent {
         parseStrictDate(
           value,
           `${value.year}-${value.month}-01`,
-          'yyyy-MM-dd',
+          ISO_DATE_FORMAT,
           new Date()
         )
       )
@@ -313,7 +314,7 @@ export function getValidatorMonthYear(component) {
 
     const date = parse(
       `${values.year}-${values.month}-01`,
-      'yyyy-MM-dd',
+      ISO_DATE_FORMAT,
       new Date()
     )
 

@@ -7,3 +7,4 @@ export const COMPONENT_STATE_ERROR = 'COMPONENT_STATE_ERROR'
 export const PAYMENT_EXPIRED_NOTIFICATION = 'PAYMENT_EXPIRED_NOTIFICATION'
 export const EN_GB = 'en-GB' // English language
 export const CY = 'cy' // Welsh language
+export const ISO_DATE_FORMAT = 'yyyy-MM-dd' // ISO 8601 calendar date, such as 2024-01-31

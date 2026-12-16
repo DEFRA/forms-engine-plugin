@@ -1,6 +1,7 @@
 import { ComponentType } from '@defra/forms-model'
 import { add, format, isValid, parse, startOfToday, sub } from 'date-fns'
 
+import { ISO_DATE_FORMAT } from '~/src/server/constants.js'
 import { ComponentCollection } from '~/src/server/plugins/engine/components/ComponentCollection.js'
 import {
   FormComponent,
@@ -12,9 +13,6 @@ import { parseStrictDate } from '~/src/server/plugins/engine/date-helper.js'
 import { buildValidationMessages } from '~/src/server/plugins/engine/i18n/buildValidationMessages.js'
 import { messageTemplate } from '~/src/server/plugins/engine/pageControllers/validationOptions.js'
 import { formatDateForLanguage } from '~/src/server/plugins/payment/helper.js'
-
-/** Date format for an ISO 8601 calendar date, such as 2024-01-31 */
-const ISO_DATE_FORMAT = 'yyyy-MM-dd'
 
 export class DatePartsField extends FormComponent {
   /** @type {DatePartsFieldComponent['options']} */
