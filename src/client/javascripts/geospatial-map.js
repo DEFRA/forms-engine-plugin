@@ -1,6 +1,4 @@
-// @ts-expect-error - no types
 import createDatasetsPlugin from '@defra/interactive-map/plugins/datasets'
-// @ts-expect-error - no types
 import createDrawPlugin from '@defra/interactive-map/plugins/draw'
 import { bbox } from '@turf/bbox'
 
@@ -43,6 +41,7 @@ export function getTexts(lang = DEFAULT_LANG) {
 }
 
 const helpPanelConfig = {
+  id: 'help-panel',
   focus: false,
   showLabel: true,
   mobile: {
@@ -213,6 +212,10 @@ export function processGeospatial(config, geospatial, index) {
   const geojson = getGeoJSON(geospatialInput)
   const bounds = geojson.features.length ? getBoundingBox(geojson) : undefined
   const drawPlugin = createDrawPlugin()
+
+  /**
+   * @type {(DatasetsPlugin | DrawPlugin)[]}
+   */
   const plugins = [drawPlugin]
   const country = geospatial.dataset.country
   const mapLayers = getMapLayers(geospatial.dataset.maplayers)
@@ -1134,7 +1137,7 @@ function onListElKeydownFactory() {
 }
 
 /**
- * @import { MapsEnvironmentConfig, InteractiveMap } from '~/src/client/javascripts/map.js'
+ * @import { MapsEnvironmentConfig } from '~/src/client/javascripts/map.js'
  */
 
 /**
@@ -1321,6 +1324,9 @@ function onListElKeydownFactory() {
  */
 
 /**
+ * @import { InteractiveMap } from '@defra/interactive-map'
+ * @import { DatasetsPlugin } from '@defra/interactive-map/plugins/datasets'
+ * @import { DrawPlugin } from '@defra/interactive-map/plugins/draw'
  * @import { LanguageCode } from '~/src/client/javascripts/map.js'
  * @import { MapLibreMap, UIManagerOptions } from '~/src/client/javascripts/map.js'
  */
