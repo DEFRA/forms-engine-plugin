@@ -254,6 +254,20 @@ describe('Helpers', () => {
         '/test/next-page?formId=69afefa99b7b18cc1cd2c606'
       )
     })
+
+    it('should not forward paymentComplete on GET, so a failed submission does not submit again', () => {
+      request = {
+        ...request,
+        method: 'get',
+        query: { formId: '69afefa99b7b18cc1cd2c606', paymentComplete: 'true' }
+      }
+
+      proceed(request, h, '/test/summary')
+
+      expect(h.redirect).toHaveBeenCalledWith(
+        '/test/summary?formId=69afefa99b7b18cc1cd2c606'
+      )
+    })
   })
 
   describe('encodeUrl', () => {
