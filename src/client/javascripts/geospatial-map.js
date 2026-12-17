@@ -41,7 +41,6 @@ export function getTexts(lang = DEFAULT_LANG) {
 }
 
 const helpPanelConfig = {
-  id: 'help-panel',
   focus: false,
   showLabel: true,
   mobile: {
