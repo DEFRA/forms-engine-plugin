@@ -50,6 +50,7 @@ function welshModel(definition) {
 
 /**
  * @param {string} path
+ * @param {FormQuery} [query]
  * @returns {FormContextRequest}
  */
 function buildRequest(path, query = {}) {
@@ -261,5 +262,5 @@ describe('Page controller methods with no translator', () => {
  * @import { RepeatPageController } from '~/src/server/plugins/engine/pageControllers/RepeatPageController.js'
  * @import { SummaryPageController } from '~/src/server/plugins/engine/pageControllers/SummaryPageController.js'
  * @import { FormContext, FormContextRequest, FormSubmissionState } from '~/src/server/plugins/engine/types.js'
- * @import { FormRequest } from '~/src/server/routes/types.js'
+ * @import { FormQuery, FormRequest } from '~/src/server/routes/types.js'
  */

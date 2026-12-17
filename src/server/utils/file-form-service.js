@@ -175,5 +175,5 @@ export class FileFormService {
 }
 
 /**
- * @import { FormMetadata, FormDefinition, FormStatus } from '@defra/forms-model'
+ * @import { FormDefinition, FormMetadata, FormStatus } from '@defra/forms-model'
  */

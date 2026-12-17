@@ -45,5 +45,5 @@ export function getFormSecret(_id, _secretName) {
 }
 
 /**
- * @import { FormStatus, FormDefinition, FormMetadata } from '@defra/forms-model'
+ * @import { FormDefinition, FormMetadata, FormStatus } from '@defra/forms-model'
  */
