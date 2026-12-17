@@ -291,7 +291,6 @@ export function createMap(mapId, initConfig, mapsConfig) {
     mapProviderOptions: {
       workerUrl: workerPath
     },
-    // mapProvider: maplibreProvider({ workerUrl: workerPath }),
     behaviour: 'inline',
     minZoom: 6,
     maxZoom: 18,
