@@ -14,7 +14,7 @@ await cp('src', '.src', { recursive: true })
 // Remove test files from the shipped source. Test files reference
 // `~/test/...` fixtures that live outside `src` and are not shipped, so
 // leaving them in would result in unresolvable imports for consumers.
-for await (const testEntry of glob('.src/**/*.test.{ts,js,cjs,mjs}')) {
+for await (const testEntry of glob('.src/**/*.test.{js,cjs,mjs}')) {
   await rm(testEntry)
 }
 

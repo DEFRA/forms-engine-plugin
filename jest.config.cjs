@@ -13,18 +13,22 @@ module.exports = {
   clearMocks: true,
   silent: false,
   testMatch: [
-    '<rootDir>/src/**/*.test.{cjs,js,mjs,ts}',
-    '<rootDir>/test/**/*.test.{cjs,js,mjs,ts}',
-    '<rootDir>/scripts/**/*.test.{js,ts}'
+    '<rootDir>/src/**/*.test.{cjs,js,mjs}',
+    '<rootDir>/test/**/*.test.{cjs,js,mjs}',
+    '<rootDir>/scripts/**/*.test.js'
   ],
   reporters: CI
     ? [['github-actions', { silent: false }], 'summary']
     : ['default', 'summary'],
   collectCoverageFrom: [
-    '<rootDir>/src/**/*.{cjs,js,mjs,ts}',
+    '<rootDir>/src/**/*.{cjs,js,mjs}',
     '<rootDir>/scripts/**/*.{cjs,js,mjs}'
   ],
-  modulePathIgnorePatterns: ['<rootDir>/coverage/', '<rootDir>/.server/'],
+  modulePathIgnorePatterns: [
+    '<rootDir>/coverage/',
+    '<rootDir>/.server/',
+    '<rootDir>/.src/'
+  ],
   coveragePathIgnorePatterns: [
     '<rootDir>/node_modules/',
     '<rootDir>/.server',
@@ -36,7 +40,7 @@ module.exports = {
   setupFiles: ['<rootDir>/jest.setup.cjs'],
   setupFilesAfterEnv: ['<rootDir>/jest.environment.js', 'jest-extended/all'],
   transform: {
-    '^.+\\.(cjs|js|mjs|ts)$': [
+    '^.+\\.(cjs|js|mjs)$': [
       'babel-jest',
       {
         browserslistEnv: 'node',
