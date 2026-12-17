@@ -61,6 +61,7 @@ git commit --allow-empty -m "chore(release): #major" # Major bump
 
 - **Branch Naming**: Stick to `release/vX` (like `release/v1`, `release/v2`).
 - **Independent Versioning**: Each branch has its own versioning and publishes to npm with a unique dist-tag (like `2x` for `release/v2`).
+- **Latest Tag**: A release of an older major version gets that version's dist-tag (like `5x`) rather than `latest`, so that `latest` stays on the newest major version.
 
 ### Manual Workflow Triggers
 

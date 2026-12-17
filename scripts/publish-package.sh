@@ -55,6 +55,17 @@ validate_version_bump() {
 determine_release_tag() {
   if [[ "$IS_PRE_RELEASE" == "true" ]] || [[ "$TAG_NAME" =~ $PRE_RELEASE_PATTERN ]]; then
     echo "pre-release"
+    return
+  fi
+
+  local new_major=$(echo "${TAG_NAME#v}" | cut -d. -f1)
+  local latest_version=$(npm view "${PACKAGE_NAME}" dist-tags.latest 2>/dev/null || echo "")
+  local latest_major=$(echo "$latest_version" | cut -d. -f1)
+
+  # A release of an older major version, such as a v5 patch after v6, gets
+  # its own tag (5x) rather than latest, so that installs keep the newest major
+  if [[ "$latest_major" =~ ^[0-9]+$ ]] && (( new_major < latest_major )); then
+    echo "${new_major}x"
   else
     echo "latest"
   fi
