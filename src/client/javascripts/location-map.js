@@ -1,4 +1,3 @@
-// @ts-expect-error - no types
 import createDatasetsPlugin from '@defra/interactive-map/plugins/datasets'
 
 import {
@@ -196,7 +195,7 @@ function getOsGridRefInput(locationField) {
  */
 function getInitMapCenterConfig(center) {
   return {
-    zoom: '16',
+    zoom: 16,
     center,
     markers: [
       {
@@ -497,7 +496,6 @@ export function processLocation(config, location, index) {
       // Add info panel
       map.addPanel('info', {
         focus: false,
-        showLabel: true,
         label: texts.helpPanel.label,
         mobile: {
           slot: 'drawer',
@@ -541,6 +539,7 @@ export function processLocation(config, location, index) {
  */
 
 /**
+ * @import { InteractiveMap } from '@defra/interactive-map'
  * @import { LanguageCode } from '~/src/client/javascripts/map.js'
- * @import { InteractiveMap, InteractiveMapInitConfig, MapCenter, MapLibreMap, MapsEnvironmentConfig } from '~/src/client/javascripts/map.js'
+ * @import { InteractiveMapInitConfig, MapCenter, MapLibreMap, MapsEnvironmentConfig } from '~/src/client/javascripts/map.js'
  */

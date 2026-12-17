@@ -1,17 +1,10 @@
 // Module-level mocks for @defra/interactive-map and its plugins
-// @ts-expect-error - no types
 import InteractiveMap from '@defra/interactive-map'
-// @ts-expect-error - no types
 import createDatasetsPlugin from '@defra/interactive-map/plugins/datasets'
-// @ts-expect-error - no types
 import createDrawPlugin from '@defra/interactive-map/plugins/draw'
-// @ts-expect-error - no types
 import createInteractPlugin from '@defra/interactive-map/plugins/interact'
-// @ts-expect-error - no types
 import createMapStylesPlugin from '@defra/interactive-map/plugins/map-styles'
-// @ts-expect-error - no types
 import createScaleBarPlugin from '@defra/interactive-map/plugins/scale-bar'
-// @ts-expect-error - no types
 import createSearchPlugin from '@defra/interactive-map/plugins/search'
 // @ts-expect-error - no types
 import maplibreProvider from '@defra/interactive-map/providers/maplibre'
@@ -39,6 +32,15 @@ import {
   sssiScotlandRequestTransformer,
   sssiWalesRequestTransformer
 } from '~/src/client/javascripts/sssi-dataset.js'
+
+/**
+ * The Jest module mapper replaces the interactive-map exports with jest.fn().
+ * @template T
+ * @param {T} moduleMock
+ * @returns {jest.Mock}
+ */
+const asMock = (moduleMock) =>
+  /** @type {jest.Mock} */ (/** @type {unknown} */ (moduleMock))
 
 /** @type {jest.Mock} */
 let mockOn
@@ -94,7 +96,7 @@ describe('Maps Client JS', () => {
     mockDrawPluginNewPolygon = jest.fn()
     mockDrawPluginNewLine = jest.fn()
     mockDatasetsMaplibrePlugin = jest.fn()
-    InteractiveMap.mockImplementation(() => ({
+    asMock(InteractiveMap).mockImplementation(() => ({
       on: (/** @type {any} */ ...args) => mockOn(...args),
       addMarker: (/** @type {any} */ ...args) => mockAddMarker(...args),
       removeMarker: (/** @type {any} */ ...args) => mockRemoveMarker(...args),
@@ -103,26 +105,26 @@ describe('Maps Client JS', () => {
       toggleButtonState: (/** @type {any} */ ...args) =>
         mockToggleButtonState(...args)
     }))
-    createInteractPlugin.mockImplementation(() => ({
+    asMock(createInteractPlugin).mockImplementation(() => ({
       selectFeature: mockInteractPluginSelectFeature,
       enable: mockInteractPluginEnable,
       disable: mockInteractPluginDisable
     }))
-    createDrawPlugin.mockImplementation(() => ({
+    asMock(createDrawPlugin).mockImplementation(() => ({
       addFeature: mockDrawPluginAddFeature,
       editFeature: mockDrawPluginEditFeature,
       deleteFeature: mockDrawPluginDeleteFeature,
       newPolygon: mockDrawPluginNewPolygon,
       newLine: mockDrawPluginNewLine
     }))
-    createDatasetsPlugin.mockImplementation((/** @type {any} */ opts) =>
+    asMock(createDatasetsPlugin).mockImplementation((/** @type {any} */ opts) =>
       mockDatasetsMaplibrePlugin(opts)
     )
 
-    maplibreProvider.mockImplementation(noop)
-    createMapStylesPlugin.mockImplementation(noop)
-    createSearchPlugin.mockImplementation(noop)
-    createScaleBarPlugin.mockImplementation(noop)
+    asMock(maplibreProvider).mockImplementation(noop)
+    asMock(createMapStylesPlugin).mockImplementation(noop)
+    asMock(createSearchPlugin).mockImplementation(noop)
+    asMock(createScaleBarPlugin).mockImplementation(noop)
   })
 
   afterEach(() => {
@@ -1809,7 +1811,7 @@ describe('Maps Client JS', () => {
 
     test('it should return a copy that leaves defaultConfig unchanged', () => {
       const config = getDefaultConfig()
-      config.zoom = '15'
+      config.zoom = 15
       config.center[0] = 0
 
       expect(defaultConfig).toEqual(initialConfig)
