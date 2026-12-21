@@ -1106,7 +1106,7 @@ describe('DatePartsField', () => {
       let collection
 
       beforeEach(() => {
-        const def = /** @type {DatePartsFieldComponent} */ ({
+        const def = /** @satisfies {DatePartsFieldComponent} */ ({
           title: 'Example date parts field',
           name: 'myComponent',
           type: ComponentType.DatePartsField,
@@ -1164,7 +1164,7 @@ describe('DatePartsField', () => {
           options: dateOptions
         })
 
-        const def = /** @type {DatePartsFieldComponent} */ ({
+        const def = /** @satisfies {DatePartsFieldComponent} */ ({
           title: 'Example date parts field',
           name: 'myComponent',
           type: ComponentType.DatePartsField,
