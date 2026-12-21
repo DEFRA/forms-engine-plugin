@@ -28,6 +28,8 @@ const SUPPORTED_COMPONENT_TYPES = [
   ComponentType.OsGridRefField,
   ComponentType.NationalGridFieldNumberField,
   ComponentType.YesNoField,
+  ComponentType.DatePartsField,
+  ComponentType.MonthYearField,
   ComponentType.RadiosField,
   ComponentType.SelectField,
   ComponentType.AutocompleteField
@@ -40,8 +42,6 @@ const SUPPORTED_COMPONENT_TYPES = [
 /** @type {FormComponentsDef['type'][]} */
 const NOT_SUPPORTED_COMPONENT_TYPES = [
   ComponentType.CheckboxesField,
-  ComponentType.DatePartsField,
-  ComponentType.MonthYearField,
   ComponentType.EastingNorthingField,
   ComponentType.LatLongField,
   ComponentType.UkAddressField,
@@ -86,9 +86,9 @@ describe('Component-level validation message override (customValidationMessages)
         )
         const result = collection.validate(getInput(type))
 
-        expect(result.errors).toEqual([
-          expect.objectContaining({ text: CUSTOM })
-        ])
+        // A composite field, for example a date field, gives one error for each part
+        const texts = result.errors?.map(({ text }) => text)
+        expect(new Set(texts)).toEqual(new Set([CUSTOM]))
       })
 
       it('honours the override at request time (with a translator)', () => {
@@ -98,9 +98,9 @@ describe('Component-level validation message override (customValidationMessages)
         )
         const result = collection.validate(getInput(type), translator)
 
-        expect(result.errors).toEqual([
-          expect.objectContaining({ text: CUSTOM })
-        ])
+        // A composite field, for example a date field, gives one error for each part
+        const texts = result.errors?.map(({ text }) => text)
+        expect(new Set(texts)).toEqual(new Set([CUSTOM]))
       })
     })
   })

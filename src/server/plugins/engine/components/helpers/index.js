@@ -121,6 +121,31 @@ export function withCustomValidationOverrides(
 }
 
 /**
+ * Creates a custom validator error with the author's custom message, if set.
+ * The message goes on the error, not on the schema, because a page joins all
+ * its fields into one schema.
+ * @param {CustomHelpers} helpers - the custom validator helpers
+ * @param {object} options - the component options
+ * @param {string} [options.customValidationMessage] - the message for all errors
+ * @param {LanguageMessages} [options.customValidationMessages] - the messages for each error code
+ * @param {string} code - the Joi error code, for example `date.min`
+ * @param {Context} [local] - the message template values, for example `limit`
+ */
+export function createCustomValidationError(helpers, options, code, local) {
+  const { customValidationMessage, customValidationMessages } = options
+
+  if (customValidationMessage) {
+    return helpers.message({ custom: customValidationMessage }, local)
+  }
+
+  const custom = customValidationMessages?.[code]
+
+  return typeof custom === 'string' && custom
+    ? helpers.message({ custom }, local)
+    : helpers.error(code, local)
+}
+
+/**
  * Translate a component label, in precedence order of errorDescription, then shortDesciption, then title
  * @param {ComponentDef} component
  * @param {Translator} translator
@@ -136,6 +161,6 @@ export function getTranslatedLabel(component, translator) {
 
 /**
  * @import { ComponentDef } from '@defra/forms-model'
- * @import { JoiExpression, LanguageMessages, ReferenceOptions } from 'joi'
+ * @import { Context, CustomHelpers, JoiExpression, LanguageMessages, ReferenceOptions } from 'joi'
  * @import { Translator } from '~/src/server/plugins/engine/i18n/types.js'
  */
