@@ -1084,6 +1084,181 @@ describe('DatePartsField', () => {
     })
   })
 
+  describe('Custom validation messages', () => {
+    const CUSTOM = 'Enter the date you moved in'
+
+    const dateOptions = {
+      earliestDate: '2010-01-01',
+      latestDate: '2020-12-31'
+    }
+
+    const inputs = {
+      missing: getFormData({ day: '', month: '', year: '' }),
+      notANumber: getFormData({ day: 'abc', month: '1', year: '2015' }),
+      outOfRange: getFormData({ day: '32', month: '1', year: '2015' }),
+      notARealDate: getFormData({ day: '31', month: '2', year: '2015' }),
+      beforeEarliest: getFormData({ day: '1', month: '1', year: '2009' }),
+      afterLatest: getFormData({ day: '1', month: '1', year: '2021' })
+    }
+
+    describe('customValidationMessage', () => {
+      /** @type {ComponentCollection} */
+      let collection
+
+      beforeEach(() => {
+        const def = /** @satisfies {DatePartsFieldComponent} */ ({
+          title: 'Example date parts field',
+          name: 'myComponent',
+          type: ComponentType.DatePartsField,
+          options: { ...dateOptions, customValidationMessage: CUSTOM }
+        })
+
+        collection = new ComponentCollection([def], { model })
+      })
+
+      it.each(Object.entries(inputs))(
+        'replaces every error for %s input',
+        (_, input) => {
+          const result = collection.validate(input, translator)
+
+          const texts = result.errors?.map(({ text }) => text)
+          expect(new Set(texts)).toEqual(new Set([CUSTOM]))
+        }
+      )
+
+      it('keeps the link and context of a date range error', () => {
+        const def = /** @satisfies {DatePartsFieldComponent} */ ({
+          title: 'Example date parts field',
+          name: 'myComponent',
+          type: ComponentType.DatePartsField,
+          options: dateOptions
+        })
+
+        const baseline = new ComponentCollection([def], { model }).validate(
+          inputs.beforeEarliest,
+          translator
+        )
+        const result = collection.validate(inputs.beforeEarliest, translator)
+
+        expect(result.errors).toEqual(
+          baseline.errors?.map((error) => ({ ...error, text: CUSTOM }))
+        )
+      })
+
+      it('shows the message for a partly filled date', () => {
+        const result = collection.validate(
+          getFormData({ day: '1', month: '1', year: '' }),
+          translator
+        )
+
+        expect(collection.getViewErrors(result.errors, translator)).toEqual([
+          expect.objectContaining({ text: CUSTOM })
+        ])
+      })
+
+      it('keeps the default messages of another date field on the page', () => {
+        const other = /** @satisfies {DatePartsFieldComponent} */ ({
+          title: 'Other date field',
+          name: 'otherDate',
+          type: ComponentType.DatePartsField,
+          options: dateOptions
+        })
+
+        const def = /** @satisfies {DatePartsFieldComponent} */ ({
+          title: 'Example date parts field',
+          name: 'myComponent',
+          type: ComponentType.DatePartsField,
+          options: { ...dateOptions, customValidationMessage: CUSTOM }
+        })
+
+        const page = new ComponentCollection([def, other], { model })
+        const result = page.validate(
+          {
+            ...inputs.notARealDate,
+            otherDate__day: '31',
+            otherDate__month: '2',
+            otherDate__year: '2015'
+          },
+          translator
+        )
+
+        expect(result.errors).toEqual([
+          expect.objectContaining({ href: '#myComponent__day', text: CUSTOM }),
+          expect.objectContaining({
+            href: '#otherDate__day',
+            text: 'Other date field must be a real date'
+          })
+        ])
+      })
+    })
+
+    describe('customValidationMessages', () => {
+      /** @type {ComponentCollection} */
+      let collection
+
+      beforeEach(() => {
+        const def = /** @satisfies {DatePartsFieldComponent} */ ({
+          title: 'Example date parts field',
+          name: 'myComponent',
+          type: ComponentType.DatePartsField,
+          options: {
+            ...dateOptions,
+            customValidationMessages: {
+              'any.required': 'Enter the date you moved in',
+              'number.max': 'Enter a day, month and year that are in range',
+              'date.format': 'Enter a real date',
+              'date.min': 'Date must be in 2010 or later',
+              'date.max': 'Date must be in 2020 or earlier'
+            }
+          }
+        })
+
+        collection = new ComponentCollection([def], { model })
+      })
+
+      it.each([
+        {
+          description: 'missing',
+          input: inputs.missing,
+          texts: [
+            'Enter the date you moved in',
+            'Enter the date you moved in',
+            'Enter the date you moved in'
+          ]
+        },
+        {
+          description: 'out of range',
+          input: inputs.outOfRange,
+          texts: ['Enter a day, month and year that are in range']
+        },
+        {
+          description: 'not a real date',
+          input: inputs.notARealDate,
+          texts: ['Enter a real date']
+        },
+        {
+          description: 'before the earliest date',
+          input: inputs.beforeEarliest,
+          texts: ['Date must be in 2010 or later']
+        },
+        {
+          description: 'after the latest date',
+          input: inputs.afterLatest,
+          texts: ['Date must be in 2020 or earlier']
+        },
+        {
+          description: 'not a number, which has no custom message',
+          input: inputs.notANumber,
+          texts: ['Example date parts field must include a day']
+        }
+      ])('uses the message for $description input', ({ input, texts }) => {
+        const result = collection.validate(input, translator)
+
+        expect(result.errors?.map(({ text }) => text)).toEqual(texts)
+      })
+    })
+  })
+
   describe('sub-field title key constants', () => {
     /** @type {DatePartsField} */
     let dateParts

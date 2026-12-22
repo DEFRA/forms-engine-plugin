@@ -700,6 +700,175 @@ describe('MonthYearField', () => {
     })
   })
 
+  describe('Custom validation messages', () => {
+    const CUSTOM = 'Enter the month you moved in'
+
+    const dateOptions = {
+      earliestMonthYear: '2010-01',
+      latestMonthYear: '2020-12'
+    }
+
+    const inputs = {
+      missing: getFormData({ month: '', year: '' }),
+      notANumber: getFormData({ month: 'abc', year: '2015' }),
+      outOfRange: getFormData({ month: '13', year: '2015' }),
+      beforeEarliest: getFormData({ month: '1', year: '2009' }),
+      afterLatest: getFormData({ month: '1', year: '2021' })
+    }
+
+    describe('customValidationMessage', () => {
+      /** @type {ComponentCollection} */
+      let collection
+
+      beforeEach(() => {
+        const def = /** @satisfies {MonthYearFieldComponent} */ ({
+          title: 'Example month/year field',
+          name: 'myComponent',
+          type: ComponentType.MonthYearField,
+          options: { ...dateOptions, customValidationMessage: CUSTOM }
+        })
+
+        collection = new ComponentCollection([def], { model })
+      })
+
+      it.each(Object.entries(inputs))(
+        'replaces every error for %s input',
+        (_, input) => {
+          const result = collection.validate(input, translator)
+
+          const texts = result.errors?.map(({ text }) => text)
+          expect(new Set(texts)).toEqual(new Set([CUSTOM]))
+        }
+      )
+
+      it('keeps the link and context of a date range error', () => {
+        const def = /** @satisfies {MonthYearFieldComponent} */ ({
+          title: 'Example month/year field',
+          name: 'myComponent',
+          type: ComponentType.MonthYearField,
+          options: dateOptions
+        })
+
+        const baseline = new ComponentCollection([def], { model }).validate(
+          inputs.beforeEarliest,
+          translator
+        )
+        const result = collection.validate(inputs.beforeEarliest, translator)
+
+        expect(result.errors).toEqual(
+          baseline.errors?.map((error) => ({ ...error, text: CUSTOM }))
+        )
+      })
+
+      it('shows the message for a partly filled date', () => {
+        const result = collection.validate(
+          getFormData({ month: '1', year: '' }),
+          translator
+        )
+
+        expect(collection.getViewErrors(result.errors, translator)).toEqual([
+          expect.objectContaining({ text: CUSTOM })
+        ])
+      })
+
+      it('keeps the default messages of another month/year field on the page', () => {
+        const other = /** @satisfies {MonthYearFieldComponent} */ ({
+          title: 'Other month/year field',
+          name: 'otherDate',
+          type: ComponentType.MonthYearField,
+          options: dateOptions
+        })
+
+        const def = /** @satisfies {MonthYearFieldComponent} */ ({
+          title: 'Example month/year field',
+          name: 'myComponent',
+          type: ComponentType.MonthYearField,
+          options: { ...dateOptions, customValidationMessage: CUSTOM }
+        })
+
+        const page = new ComponentCollection([def, other], { model })
+        const result = page.validate(
+          {
+            ...inputs.beforeEarliest,
+            otherDate__month: '1',
+            otherDate__year: '2009'
+          },
+          translator
+        )
+
+        expect(result.errors).toEqual([
+          expect.objectContaining({
+            href: '#myComponent__month',
+            text: CUSTOM
+          }),
+          expect.objectContaining({
+            href: '#otherDate__month',
+            text: 'Other month/year field must be the same as or after 1 January 2010'
+          })
+        ])
+      })
+    })
+
+    describe('customValidationMessages', () => {
+      /** @type {ComponentCollection} */
+      let collection
+
+      beforeEach(() => {
+        const def = /** @satisfies {MonthYearFieldComponent} */ ({
+          title: 'Example month/year field',
+          name: 'myComponent',
+          type: ComponentType.MonthYearField,
+          options: {
+            ...dateOptions,
+            customValidationMessages: {
+              'any.required': 'Enter the month you moved in',
+              'number.max': 'Enter a month and year that are in range',
+              'date.min': 'Date must be in 2010 or later',
+              'date.max': 'Date must be in 2020 or earlier'
+            }
+          }
+        })
+
+        collection = new ComponentCollection([def], { model })
+      })
+
+      it.each([
+        {
+          description: 'missing',
+          input: inputs.missing,
+          texts: [
+            'Enter the month you moved in',
+            'Enter the month you moved in'
+          ]
+        },
+        {
+          description: 'out of range',
+          input: inputs.outOfRange,
+          texts: ['Enter a month and year that are in range']
+        },
+        {
+          description: 'before the earliest date',
+          input: inputs.beforeEarliest,
+          texts: ['Date must be in 2010 or later']
+        },
+        {
+          description: 'after the latest date',
+          input: inputs.afterLatest,
+          texts: ['Date must be in 2020 or earlier']
+        },
+        {
+          description: 'not a number, which has no custom message',
+          input: inputs.notANumber,
+          texts: ['Example month/year field must include a month']
+        }
+      ])('uses the message for $description input', ({ input, texts }) => {
+        const result = collection.validate(input, translator)
+
+        expect(result.errors?.map(({ text }) => text)).toEqual(texts)
+      })
+    })
+  })
+
   describe('sub-field title key constants', () => {
     /** @type {MonthYearField} */
     let monthYear
