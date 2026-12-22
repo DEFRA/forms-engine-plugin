@@ -408,7 +408,7 @@ export class PaymentField extends FormComponent {
     )
 
     if (status.state.status === 'success') {
-      await this.markPaymentCaptured(request, paymentState)
+      await this.markPaymentCaptured(request, context, paymentState)
       return
     }
 
@@ -435,7 +435,7 @@ export class PaymentField extends FormComponent {
       )
     }
 
-    await this.markPaymentCaptured(request, paymentState)
+    await this.markPaymentCaptured(request, context, paymentState)
   }
 
   /**
@@ -443,10 +443,11 @@ export class PaymentField extends FormComponent {
    * This ensures we don't try to re-capture on submission retry
    * @private
    * @param {FormRequestPayload} request
+   * @param {FormContext} context
    * @param {PaymentState} paymentState
    * @returns {Promise<void>}
    */
-  async markPaymentCaptured(request, paymentState) {
+  async markPaymentCaptured(request, context, paymentState) {
     /** @type {PaymentState} */
     const updatedState = {
       ...paymentState,
@@ -455,6 +456,12 @@ export class PaymentField extends FormComponent {
         createdAt: new Date().toISOString()
       }
     }
+
+    // The context state as well as the cache, so that the rest of this
+    // submission knows that the payment has been taken
+    context.state[this.name] = /** @type {FormStateValue} */ (
+      /** @type {unknown} */ (updatedState)
+    )
 
     if (this.page) {
       const currentState = await this.page.getState(request)

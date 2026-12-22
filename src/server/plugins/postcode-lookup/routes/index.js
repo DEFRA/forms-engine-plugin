@@ -333,7 +333,7 @@ async function manualPostHandler(request, h) {
  * @import { ResponseToolkit, ServerRoute } from '@hapi/hapi'
  * @import { ObjectSchema, ValidationError, ValidationOptions } from 'joi'
  * @import { FormMetadata } from '@defra/forms-model'
- * @import { PostcodeLookupManualPayload, Address, PostcodeLookupGetRequestRefs, PostcodeLookupPostRequestRefs, PostcodeLookupRequest, PostcodeLookupPostRequest, PostcodeLookupConfiguration, PostcodeLookupDispatchData, PostcodeLookupSessionData } from '~/src/server/plugins/postcode-lookup/types.js'
+ * @import { Address, PostcodeLookupConfiguration, PostcodeLookupDispatchData, PostcodeLookupGetRequestRefs, PostcodeLookupManualPayload, PostcodeLookupPostRequest, PostcodeLookupPostRequestRefs, PostcodeLookupRequest, PostcodeLookupSessionData } from '~/src/server/plugins/postcode-lookup/types.js'
  * @import { FormRequestPayload, FormResponseToolkit } from '~/src/server/routes/types.js'
  * @import { AnyFormRequest, ExternalStateAppendage } from '~/src/server/plugins/engine/types.js'
  */

@@ -11,9 +11,14 @@ import { redirectOrMakeHandler } from '~/src/server/plugins/engine/routes/index.
 
 jest.mock('~/src/server/plugins/engine/helpers')
 
+/**
+ * @param {Page[]} [pagesOverride]
+ * @param {PageControllerClass[]} [pagesControllerOverride]
+ * @param {Services} [servicesOverride]
+ */
 function buildMockModel(
-  pagesOverride = /** @type {Page[]} */ ([]),
-  pagesControllerOverride = /** @type {PageControllerClass[]} */ ([]),
+  pagesOverride = [],
+  pagesControllerOverride = [],
   servicesOverride = /** @type {Services} */ ({})
 ) {
   return /** @type {FormModel} */ (

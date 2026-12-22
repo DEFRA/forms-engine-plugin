@@ -23,7 +23,6 @@ import joi from 'joi'
 
 import { logger } from '~/src/server/common/helpers/logging/logger.js'
 import { EN_GB, ISO_DATE_FORMAT } from '~/src/server/constants.js'
-import {} from '~/src/server/plugins/engine/components/YesNoField.js'
 import { hasListFormField } from '~/src/server/plugins/engine/components/helpers/components.js'
 import { todayAsDateOnly } from '~/src/server/plugins/engine/date-helper.js'
 import {

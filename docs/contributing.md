@@ -41,7 +41,7 @@ Feature suggestions are welcomed from teams within Defra Group only. Our roadmap
 
 ## I want to contribute something
 
-All code contributed to this repository should meet the [Defra software development standards](https://defra.github.io/software-development-standards/). Our codebase, by exception, allows modification of Typescript files where appropriate. However, new code that is contributed should be Javascript with types via JSDoc, not Typescript.
+All code contributed to this repository should meet the [Defra software development standards](https://defra.github.io/software-development-standards/). The codebase is JavaScript, with types written in JSDoc and checked by `tsc`. Contributions should follow the same approach.
 
 Our specific coding standards are primarily enforced by our GitHub workflows. These workflows will verify using tsc, ESLint, Prettier, EditorConfig and Stylelint. See the `lint` job within [.github/workflows/check-pull-request.yml](https://github.com/DEFRA/forms-engine-plugin/blob/main/.github/workflows/check-pull-request.yml) for more details.
 

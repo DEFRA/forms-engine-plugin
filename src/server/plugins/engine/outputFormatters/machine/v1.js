@@ -126,7 +126,7 @@ function extractRepeaters(item, translator) {
 /**
  * Returns the "files" section of the response body
  * @param {FileUploadFieldDetailItem} item - the file upload item in the form
- * @returns the file upload data
+ * @returns {{ fileId: string, userDownloadLink: string }[]} the file upload data
  */
 function extractFileUploads(item) {
   const fileUploadState = item.field.getContextValueFromState(item.state) ?? []

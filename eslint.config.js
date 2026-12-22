@@ -270,7 +270,7 @@ export default tseslint.config(
 
   // Jest test override
   {
-    files: ['**/*.test.{cjs,js,mjs,ts}'],
+    files: ['**/*.test.{cjs,js,mjs}'],
     ...jest.configs['flat/recommended'],
     ...jest.configs['flat/style'],
     plugins: {
@@ -298,7 +298,7 @@ export default tseslint.config(
   // Scripts directory override with relaxed rules
   // (Original scripts/.eslintrc.cjs had root: true, so it was standalone)
   {
-    files: ['scripts/**/*.{cjs,js,mjs,ts}'],
+    files: ['scripts/**/*.{cjs,js,mjs}'],
     extends: [tseslint.configs.disableTypeChecked],
     rules: {
       '@typescript-eslint/no-unsafe-return': 'off',

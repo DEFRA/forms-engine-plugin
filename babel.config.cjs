@@ -29,12 +29,6 @@ module.exports = {
         // https://jestjs.io/docs/ecmascript-modules
         modules: NODE_ENV === 'test' ? 'auto' : false
       }
-    ],
-    [
-      '@babel/preset-typescript',
-      {
-        allowDeclareFields: true
-      }
     ]
   ],
   env: {

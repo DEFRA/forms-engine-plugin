@@ -4,6 +4,7 @@ import {
   submitForm
 } from '~/src/server/plugins/engine/pageControllers/SummaryPageController.js'
 import { buildFormRequest } from '~/src/server/plugins/engine/pageControllers/__stubs__/request.js'
+import { PaymentService } from '~/src/server/plugins/payment/service.js'
 import definition from '~/test/form/definitions/basic.js'
 import definitionPaymentV2Conditional from '~/test/form/definitions/payment-v2-conditional.js'
 
@@ -544,6 +545,94 @@ describe('SummaryPageController - Payment (DF-832)', () => {
       ).rejects.toMatchObject({
         name: 'PaymentSubmissionError'
       })
+    })
+
+    it('re-throws as PaymentSubmissionError when the payment is captured in the same submission and outputService fails', async () => {
+      const { request, formMetadata, outputSubmit } = buildSubmitHarness({
+        captured: false
+      })
+
+      /** @type {FormSubmissionState} */
+      const state = /** @type {FormSubmissionState} */ (
+        /** @type {unknown} */ ({
+          $$__referenceNumber: 'foobar',
+          yesNoField: false,
+          paymentField: {
+            paymentId: 'p-1',
+            amount: 99,
+            description: 'Test payment',
+            reference: 'ref-1',
+            isLivePayment: false,
+            formId: 'form-1',
+            preAuth: { status: 'success' }
+          }
+        })
+      )
+
+      let cachedState = state
+      const submitRequest = /** @type {FormRequestPayload} */ (
+        /** @type {unknown} */ ({
+          ...request,
+          server: {
+            plugins: {
+              'forms-engine-plugin': {
+                cacheService: {
+                  getState: jest.fn(() =>
+                    Promise.resolve(structuredClone(cachedState))
+                  ),
+                  setState: jest.fn(
+                    (
+                      /** @type {unknown} */ _request,
+                      /** @type {FormSubmissionState} */ update
+                    ) => {
+                      cachedState = update
+                      return Promise.resolve(update)
+                    }
+                  )
+                }
+              }
+            }
+          }
+        })
+      )
+
+      model.services.formsService.getFormSecret = jest
+        .fn()
+        .mockResolvedValue('test-api-key')
+      jest
+        .spyOn(PaymentService.prototype, 'getPaymentStatus')
+        .mockResolvedValue(
+          /** @type {Awaited<ReturnType<PaymentService['getPaymentStatus']>>} */ (
+            /** @type {unknown} */ ({
+              amount: 9900,
+              state: { status: 'capturable' }
+            })
+          )
+        )
+      const capturePayment = jest
+        .spyOn(PaymentService.prototype, 'capturePayment')
+        .mockResolvedValue(true)
+
+      outputSubmit.mockRejectedValue(new Error('downstream boom'))
+
+      const context = model.getFormContext(submitRequest, state)
+
+      await expect(
+        submitForm(
+          context,
+          formMetadata,
+          submitRequest,
+          /** @type {Parameters<typeof submitForm>[3]} */ (
+            /** @type {unknown} */ ({ context, details: [] })
+          ),
+          model,
+          'notify@example.com',
+          translator
+        )
+      ).rejects.toMatchObject({
+        name: 'PaymentSubmissionError'
+      })
+      expect(capturePayment).toHaveBeenCalledTimes(1)
     })
 
     it('re-throws the original error when no payment has been captured', async () => {

@@ -1134,11 +1134,11 @@ function onListElKeydownFactory() {
 }
 
 /**
- * @import { MapsEnvironmentConfig, InteractiveMap } from '~/src/client/javascripts/map.js'
+ * @import { InteractiveMap, MapsEnvironmentConfig } from '~/src/client/javascripts/map.js'
  */
 
 /**
- * @import { Geometry, FeatureCollection, Feature, Coordinates } from '~/src/server/plugins/engine/types.js'
+ * @import { Coordinates, Feature, FeatureCollection, Geometry } from '~/src/server/plugins/engine/types.js'
  */
 
 /**

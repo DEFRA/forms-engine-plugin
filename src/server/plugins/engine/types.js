@@ -167,12 +167,12 @@ export {
  *   filename: string
  *   contentLength: number
  * } & ({
- *   fileStatus: FileStatus.complete | FileStatus.rejected | FileStatus.pending
+ *   fileStatus: typeof FileStatus.complete | typeof FileStatus.rejected | typeof FileStatus.pending
  *   errorCode?: string
  *   errorMessage?: string
  *   errorParams?: Record<string, number | string | string[]>
  * } | {
- *   fileStatus: FileStatus.complete
+ *   fileStatus: typeof FileStatus.complete
  *   errorCode?: string
  *   errorMessage?: undefined
  *   errorParams?: Record<string, number | string | string[]>
@@ -187,16 +187,16 @@ export {
 
 /**
  * @typedef {{
- *   uploadStatus: UploadStatus.initiated
+ *   uploadStatus: typeof UploadStatus.initiated
  *   metadata: FileUploadMetadata
  *   form: { file?: undefined }
  * } | {
- *   uploadStatus: UploadStatus.pending | UploadStatus.ready
+ *   uploadStatus: typeof UploadStatus.pending | typeof UploadStatus.ready
  *   metadata: FileUploadMetadata
  *   form: { file: FileUpload }
  *   numberOfRejectedFiles?: number
  * } | {
- *   uploadStatus: UploadStatus.ready
+ *   uploadStatus: typeof UploadStatus.ready
  *   metadata: FileUploadMetadata
  *   form: { file: FileUpload }
  *   numberOfRejectedFiles: 0
@@ -206,7 +206,7 @@ export {
 /**
  * @typedef {Exclude<
  *   UploadStatusResponse,
- *   { uploadStatus: UploadStatus.initiated }
+ *   { uploadStatus: typeof UploadStatus.initiated }
  * >} UploadStatusFileResponse
  */
 

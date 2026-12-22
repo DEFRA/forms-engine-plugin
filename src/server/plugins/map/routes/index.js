@@ -274,5 +274,5 @@ function getGeospatialCountries() {
  * @import { ServerRoute } from '@hapi/hapi'
  * @import { FeatureCollection } from 'geojson'
  * @import { CustomValidator } from 'joi'
- * @import { MapConfiguration, MapProxyGetRequestRefs, MapGeocodeGetRequestRefs, GeospatialCountriesGetRequestRefs } from '~/src/server/plugins/map/types.js'
+ * @import { GeospatialCountriesGetRequestRefs, MapConfiguration, MapGeocodeGetRequestRefs, MapProxyGetRequestRefs } from '~/src/server/plugins/map/types.js'
  */

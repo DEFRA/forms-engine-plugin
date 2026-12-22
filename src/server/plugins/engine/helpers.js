@@ -130,8 +130,12 @@ export function proceed(request, h, nextUrl) {
   // On POST, strip all query params to prevent them persisting across pages.
   // On GET, forward params (minus returnUrl) so pre-population query params
   // survive dispatch redirects (e.g. ?formId= reaching the start page).
+  // paymentComplete is dropped too: it makes the summary page submit the
+  // form, so it must trigger one submission only, not one per redirect.
   const nextQuery =
-    method === 'get' ? stripParam(query, 'returnUrl') : undefined
+    method === 'get'
+      ? stripParam(stripParam(query, 'returnUrl') ?? {}, 'paymentComplete')
+      : undefined
 
   // Redirect to return location (optional)
   const response =

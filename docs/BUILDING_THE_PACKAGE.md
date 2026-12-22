@@ -8,7 +8,7 @@
 
 ## Overview
 
-The build pipeline compiles TypeScript and JavaScript source files into a publishable npm package. It produces server-side JavaScript, client-side bundles, TypeScript declaration files and a copy of the source files with resolved import paths.
+The build pipeline compiles the JavaScript source files into a publishable npm package. It produces server-side JavaScript, client-side bundles, TypeScript declaration files and a copy of the source files with resolved import paths.
 
 To run the full build:
 
@@ -22,7 +22,7 @@ This executes four steps in sequence: `build:server`, `build:client`, `build:typ
 
 ### `build:server`
 
-Compiles the server-side source code using [Babel](https://babeljs.io/). TypeScript and JavaScript files in `src/` are transpiled to JavaScript and output to `.server/`. Test files (`**/*.test.ts` and `**/*.test.js`) are excluded. Source maps are generated alongside each output file.
+Compiles the server-side source code using [Babel](https://babeljs.io/). JavaScript files in `src/` are transpiled and output to `.server/`. Test files (`**/*.test.js`) are excluded. The type declarations in `src/typings/` are copied as they are, and other files that Babel does not compile are copied too. Source maps are generated alongside each output file.
 
 Babel is configured with `babel-plugin-module-resolver` which resolves the `~` path alias (see [Path alias resolution](#path-alias-resolution)) to relative paths in the compiled `.js` output.
 
@@ -115,4 +115,4 @@ The published package contains:
 | ---------- | ------------------------------------------------------------------------------------ |
 | `.server/` | Compiled JavaScript (`.js`), declaration files (`.d.ts`) and source maps (`.js.map`) |
 | `.public/` | Minified client-side assets                                                          |
-| `src/`     | TypeScript and JavaScript source files with resolved import paths                    |
+| `src/`     | JavaScript source files with resolved import paths                                   |

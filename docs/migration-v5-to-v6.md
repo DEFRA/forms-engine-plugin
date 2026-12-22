@@ -6,14 +6,15 @@ In v6 the plugin's source is JavaScript with JSDoc types, not TypeScript. The pl
 
 ## Breaking changes
 
-| Change                                                                      | Applies to                                                                   | Effort  |
-| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------- |
-| [Optional class fields are `T \| undefined`](#optional-class-fields)        | TypeScript code that types a plain object as a plugin class                  | Trivial |
-| [Interfaces are type aliases](#interfaces-are-type-aliases)                 | TypeScript code that adds members to the plugin's types                      | Small   |
-| [`LocationFieldBase` is not `abstract` in the types](#locationfieldbase)    | Code that subclasses `LocationFieldBase`                                     | Trivial |
-| [`SchemaValidationError.cause` is enumerable](#schemavalidationerror-cause) | Code that serialises errors with `JSON.stringify` or copies their properties | Trivial |
-| [`FileUploadFieldDetailitem` is renamed](#fileuploadfielddetailitem)        | TypeScript code that imports `FileUploadFieldDetailitem`                     | Trivial |
-| [`ADDITIONAL_IDENTIFIER` is not an enum](#additional_identifier)            | TypeScript code that uses `ADDITIONAL_IDENTIFIER.Confirmation` as a type     | Trivial |
+| Change                                                                      | Applies to                                                                               | Effort  |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------- |
+| [Optional class fields are `T \| undefined`](#optional-class-fields)        | TypeScript code that types a plain object as a plugin class                              | Trivial |
+| [Interfaces are type aliases](#interfaces-are-type-aliases)                 | TypeScript code that adds members to the plugin's types                                  | Small   |
+| [`LocationFieldBase` is not `abstract` in the types](#locationfieldbase)    | Code that subclasses `LocationFieldBase`                                                 | Trivial |
+| [`SchemaValidationError.cause` is enumerable](#schemavalidationerror-cause) | Code that serialises errors with `JSON.stringify` or copies their properties             | Trivial |
+| [`FileUploadFieldDetailitem` is renamed](#fileuploadfielddetailitem)        | TypeScript code that imports `FileUploadFieldDetailitem`                                 | Trivial |
+| [`ADDITIONAL_IDENTIFIER` is not an enum](#additional_identifier)            | TypeScript code that uses `ADDITIONAL_IDENTIFIER.Confirmation` as a type                 | Trivial |
+| [The other enums are objects](#enums)                                       | TypeScript code that uses a single enum member, such as `FormAction.Continue`, as a type | Trivial |
 
 ## Optional class fields
 
@@ -27,6 +28,7 @@ A class field declared in JavaScript is always present, so JSDoc can type it but
 | `LocationFieldBase`         | `instructionText`                                                                                                                                                                         |
 | `PageController`            | `name`, `id`, `section`, `condition`, `events`, `collection`                                                                                                                              |
 | `FormModel`                 | `engine`, `ordnanceSurveyApiKey`, `controllers`                                                                                                                                           |
+| `PaymentSubmissionError`    | `helpLink`                                                                                                                                                                                |
 | `SummaryViewModel`          | `declaration`, `backLink`, `feedbackLink`, `phaseTag`, `errors`, `hasMissingNotificationEmail`, `components`, `paymentState`, `paymentDetails`, `paymentRequired`, `paymentPreAuthorized` |
 
 Code that creates these classes with `new`, or reads their fields, works as before. A plain object typed as one of these classes must now include each field, for example in a test mock.
@@ -114,10 +116,37 @@ const id: typeof ADDITIONAL_IDENTIFIER.Confirmation =
   ADDITIONAL_IDENTIFIER.Confirmation
 ```
 
+## Enums
+
+The plugin's other enums are now read-only objects too, in the same way as `ADDITIONAL_IDENTIFIER`:
+
+| Enum                | Imported from                                      |
+| ------------------- | -------------------------------------------------- |
+| `FormAction`        | `@defra/forms-engine-plugin/types`                 |
+| `UploadStatus`      | `@defra/forms-engine-plugin/engine/types/enums.js` |
+| `FileStatus`        | `@defra/forms-engine-plugin/engine/types/enums.js` |
+| `PaymentErrorTypes` | `@defra/forms-engine-plugin/controllers/errors.js` |
+
+Their values have not changed, and code that reads a member, such as `FormAction.Continue`, or uses the enum's name as a type works as before. A string value, such as `'continue'`, is now accepted wherever the type is expected. A single member can no longer be used as a type on its own.
+
+Before:
+
+```ts
+const status: FileStatus.complete = FileStatus.complete
+```
+
+After:
+
+```ts
+const status: typeof FileStatus.complete = FileStatus.complete
+```
+
+`FormStatus` is the exception: the plugin now re-exports the `FormStatus` enum from `@defra/forms-model` rather than declaring its own copy. Its members and values are the same, and a status from either package can be passed to the other.
+
 ## Other changes to the type declarations
 
 These changes need no action:
 
-- Some type names are new, because a type defined in a JavaScript module is always exported. Examples are `FormDefinitionTranslation` and the `…Fields` types, such as `FormSubmissionErrorFields`.
+- Some type names are new, because a type defined in a JavaScript module is always exported. Examples are `FormDefinitionTranslation` and the `…Fields` types, such as `FormSubmissionErrorFields` and `FormQueryFields`.
 - Exported arrow functions appear as `function` declarations, with the same types.
 - A subclass's declaration file can leave out a method whose type equals the parent's. The method is still there, through the parent class.
