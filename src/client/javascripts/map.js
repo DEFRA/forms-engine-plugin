@@ -1,15 +1,8 @@
-// @ts-expect-error - no types
 import InteractiveMap from '@defra/interactive-map'
-// @ts-expect-error - no types
 import createInteractPlugin from '@defra/interactive-map/plugins/interact'
-// @ts-expect-error - no types
 import createMapStylesPlugin from '@defra/interactive-map/plugins/map-styles'
-// @ts-expect-error - no types
 import createScaleBarPlugin from '@defra/interactive-map/plugins/scale-bar'
-// @ts-expect-error - no types
 import createSearchPlugin from '@defra/interactive-map/plugins/search'
-// @ts-expect-error - no types
-import maplibreProvider from '@defra/interactive-map/providers/maplibre'
 import { centroid } from '@turf/centroid'
 import OsGridRef, { LatLon } from 'geodesy/osgridref.js'
 
@@ -128,7 +121,7 @@ export function getCentroidGridRef(feature) {
  * @type {InteractiveMapInitConfig}
  */
 export const defaultConfig = {
-  zoom: '6',
+  zoom: 6,
   center: [DEFAULT_LONG, DEFAULT_LAT]
 }
 
@@ -282,7 +275,11 @@ export function createMap(mapId, initConfig, mapsConfig) {
   const { assetPath, apiPath, workerPath, data = defaultData } = mapsConfig
   const logoAltText = 'Ordnance survey logo'
   const interactPlugin = createInteractPlugin({
-    markerColor: { outdoor: '#ff0000', dark: '#00ff00' },
+    marker: {
+      symbol: 'pin',
+      backgroundColor: { outdoor: '#ff0000', dark: '#00ff00' },
+      foregroundColor: '#ffffff'
+    },
     interactionModes: ['placeMarker'],
     multiSelect: false
   })
@@ -291,7 +288,9 @@ export function createMap(mapId, initConfig, mapsConfig) {
   const map = new InteractiveMap(mapId, {
     enableFullscreen: true,
     autoColorScheme: false,
-    mapProvider: maplibreProvider({ workerUrl: workerPath }),
+    mapProviderOptions: {
+      workerUrl: workerPath
+    },
     behaviour: 'inline',
     minZoom: 6,
     maxZoom: 18,
@@ -430,16 +429,6 @@ export function getMapCountryLayers(apiPath, country) {
 }
 
 /**
- * @typedef {object} InteractiveMap - an instance of a InteractiveMap
- * @property {Function} on - register callback listeners to map events
- * @property {Function} addPanel - adds a new panel to the map
- * @property {Function} addMarker - adds/updates a marker
- * @property {Function} removeMarker - removes a marker
- * @property {Function} addButton - adds/updates a button
- * @property {Function} toggleButtonState - toggle the state of a button
- */
-
-/**
  * @typedef {object} MapLibreMap
  * @property {Function} flyTo - pans/zooms to a new location
  * @property {Function} fitBounds - fits the my to the new bounds
@@ -451,7 +440,7 @@ export function getMapCountryLayers(apiPath, country) {
 
 /**
  * @typedef {object} InteractiveMapInitConfig - additional config that can be provided to InteractiveMap
- * @property {string} zoom - the zoom level of the map
+ * @property {number} zoom - the zoom level of the map
  * @property {MapCenter} center - the center point of the map
  * @property {{ id: string, coords: MapCenter }[]} [markers] - the markers to add to the map
  * @property {any[]} [plugins] - additional plugins
