@@ -1,5 +1,7 @@
 import { type ComponentDef } from '@defra/forms-model'
 import joi, {
+  type Context,
+  type CustomHelpers,
   type JoiExpression,
   type LanguageMessages,
   type ReferenceOptions
@@ -112,6 +114,39 @@ export function withCustomValidationOverrides(
   }
 
   return messages as LanguageMessages
+}
+
+/**
+ * Creates a custom validator error with the author's custom message, if set.
+ * The message goes on the error, not on the schema, because a page joins all
+ * its fields into one schema.
+ * @param helpers - the custom validator helpers
+ * @param options - the component options
+ * @param options.customValidationMessage - the message for all errors
+ * @param options.customValidationMessages - the messages for each error code
+ * @param code - the Joi error code, for example `date.min`
+ * @param local - the message template values, for example `limit`
+ */
+export function createCustomValidationError(
+  helpers: CustomHelpers,
+  options: {
+    customValidationMessage?: string
+    customValidationMessages?: LanguageMessages
+  },
+  code: string,
+  local?: Context
+) {
+  const { customValidationMessage, customValidationMessages } = options
+
+  if (customValidationMessage) {
+    return helpers.message({ custom: customValidationMessage }, local)
+  }
+
+  const custom = customValidationMessages?.[code]
+
+  return typeof custom === 'string' && custom
+    ? helpers.message({ custom }, local)
+    : helpers.error(code, local)
 }
 
 /**

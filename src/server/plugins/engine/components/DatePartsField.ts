@@ -15,6 +15,10 @@ import {
 } from '~/src/server/plugins/engine/components/FormComponent.js'
 import { NumberField } from '~/src/server/plugins/engine/components/NumberField.js'
 import {
+  createCustomValidationError,
+  withCustomValidationOverrides
+} from '~/src/server/plugins/engine/components/helpers/index.js'
+import {
   type DateInputItem,
   type DatePartsState,
   type RenderContext
@@ -55,7 +59,8 @@ export class DatePartsField extends FormComponent {
       'number.integer': messageTemplate.dateFormat,
       'number.unsafe': messageTemplate.dateFormat,
       'number.min': messageTemplate.dateFormat,
-      'number.max': messageTemplate.dateFormat
+      'number.max': messageTemplate.dateFormat,
+      ...options.customValidationMessages
     } as LanguageMessages
 
     this.collection = new ComponentCollection(
@@ -69,6 +74,7 @@ export class DatePartsField extends FormComponent {
             required: isRequired,
             optionalText: true,
             classes: 'govuk-input--width-2',
+            customValidationMessage: options.customValidationMessage,
             customValidationMessages
           }
         },
@@ -81,6 +87,7 @@ export class DatePartsField extends FormComponent {
             required: isRequired,
             optionalText: true,
             classes: 'govuk-input--width-2',
+            customValidationMessage: options.customValidationMessage,
             customValidationMessages
           }
         },
@@ -93,6 +100,7 @@ export class DatePartsField extends FormComponent {
             required: isRequired,
             optionalText: true,
             classes: 'govuk-input--width-4',
+            customValidationMessage: options.customValidationMessage,
             customValidationMessages
           }
         }
@@ -163,8 +171,9 @@ export class DatePartsField extends FormComponent {
   }
 
   getValidationMessagesOverride(translator: Translator) {
+    const { customValidationMessage, customValidationMessages } = this.options
     const { t } = translator
-    const messages = {
+    const defaults = {
       'any.required': buildValidationMessages(t).objectMissing,
       'number.base': buildValidationMessages(t).objectMissing,
       'number.precision': buildValidationMessages(t).dateFormat,
@@ -172,7 +181,12 @@ export class DatePartsField extends FormComponent {
       'number.unsafe': buildValidationMessages(t).dateFormat,
       'number.min': buildValidationMessages(t).dateFormat,
       'number.max': buildValidationMessages(t).dateFormat
-    } as LanguageMessages
+    }
+    const messages = withCustomValidationOverrides(
+      defaults,
+      customValidationMessage,
+      customValidationMessages
+    )
     return {
       [`${this.name}__day`]: messages,
       [`${this.name}__month`]: messages,
@@ -297,7 +311,12 @@ export function getValidatorDate(component: DatePartsField) {
 
     if (!component.isState(values)) {
       return options.required !== false
-        ? helpers.error('object.required', context)
+        ? createCustomValidationError(
+            helpers,
+            options,
+            'object.required',
+            context
+          )
         : payload
     }
 
@@ -308,7 +327,12 @@ export function getValidatorDate(component: DatePartsField) {
     )
 
     if (!isValid(date)) {
-      return helpers.error('date.format', context)
+      return createCustomValidationError(
+        helpers,
+        options,
+        'date.format',
+        context
+      )
     }
 
     // Minimum date from today
@@ -318,7 +342,10 @@ export function getValidatorDate(component: DatePartsField) {
         : undefined
 
     if (dateMin && date < dateMin) {
-      return helpers.error('date.min', { ...context, limit: dateMin })
+      return createCustomValidationError(helpers, options, 'date.min', {
+        ...context,
+        limit: dateMin
+      })
     }
 
     // Maximum date from today
@@ -328,7 +355,10 @@ export function getValidatorDate(component: DatePartsField) {
         : undefined
 
     if (dateMax && date > dateMax) {
-      return helpers.error('date.max', { ...context, limit: dateMax })
+      return createCustomValidationError(helpers, options, 'date.max', {
+        ...context,
+        limit: dateMax
+      })
     }
 
     // Minimum date from today
@@ -337,7 +367,10 @@ export function getValidatorDate(component: DatePartsField) {
       : undefined
 
     if (earliestDate && date < earliestDate) {
-      return helpers.error('date.min', { ...context, limit: earliestDate })
+      return createCustomValidationError(helpers, options, 'date.min', {
+        ...context,
+        limit: earliestDate
+      })
     }
 
     // Maximum date from today
@@ -346,7 +379,10 @@ export function getValidatorDate(component: DatePartsField) {
       : undefined
 
     if (latestDate && date > latestDate) {
-      return helpers.error('date.max', { ...context, limit: latestDate })
+      return createCustomValidationError(helpers, options, 'date.max', {
+        ...context,
+        limit: latestDate
+      })
     }
 
     return payload
