@@ -63,6 +63,7 @@ import {
   controllerLabel,
   controllerSlug,
   deriveCategory,
+  escapeTableCell,
   generateComponentMd,
   generateExample,
   generatePageExample,
@@ -515,6 +516,16 @@ describe('Component Documentation Generator', () => {
       getJoiTypes({ jsLevel: 3, variants: [variant] })
 
       expect(createFixtureComponent).toHaveBeenCalledWith(variant)
+    })
+  })
+
+  describe('escapeTableCell', () => {
+    it('escapes a pipe', () => {
+      expect(escapeTableCell('string | number')).toBe('string \\| number')
+    })
+
+    it('escapes a backslash before it escapes a pipe', () => {
+      expect(escapeTableCell('a\\|b')).toBe('a\\\\\\|b')
     })
   })
 

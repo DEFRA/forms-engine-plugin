@@ -81,6 +81,15 @@ export function getJoiTypes(fixture) {
 }
 
 /**
+ * Escapes text for a Markdown table cell. The backslashes are escaped first,
+ * so that the escape of a pipe cannot be undone by a backslash in the text.
+ * @param {string} text
+ */
+export function escapeTableCell(text) {
+  return text.replace(/\\/g, '\\\\').replace(/\|/g, '\\|')
+}
+
+/**
  * Returns the error codes that a schema constraint gives, for example
  * `string.max` for `max` on a Joi `string` schema.
  * @param {string} constraintName
@@ -116,7 +125,7 @@ export function buildSchemaConstraintsSection(schema, joiTypes) {
 
   for (const prop of schema) {
     const desc = metadata.properties[prop.name] ?? ''
-    const type = `\`${prop.type.replace(/\|/g, '\\|')}\``
+    const type = `\`${escapeTableCell(prop.type)}\``
 
     if (showCodes) {
       const codes = getConstraintErrorCodes(prop.name, joiTypes)
@@ -927,7 +936,7 @@ export function generateComponentMd(
     for (const prop of props) {
       const desc = metadata.properties[prop.name] ?? ''
       lines.push(
-        `| \`${prop.name}\` | \`${prop.type.replace(/\|/g, '\\|')}\` | ${prop.optional ? 'No' : 'Yes'} | ${desc} |`
+        `| \`${prop.name}\` | \`${escapeTableCell(prop.type)}\` | ${prop.optional ? 'No' : 'Yes'} | ${desc} |`
       )
     }
     lines.push(``)
@@ -944,7 +953,7 @@ export function generateComponentMd(
     for (const prop of shownOptions) {
       const desc = metadata.properties[prop.name] ?? ''
       lines.push(
-        `| \`${prop.name}\` | \`${prop.type.replace(/\|/g, '\\|')}\` | ${prop.optional ? 'No' : 'Yes'} | ${desc} |`
+        `| \`${prop.name}\` | \`${escapeTableCell(prop.type)}\` | ${prop.optional ? 'No' : 'Yes'} | ${desc} |`
       )
     }
     lines.push(``)
@@ -1138,7 +1147,7 @@ export function generatePageMd(
     for (const prop of uniqueProps) {
       const desc = metadata.pageProperties?.[prop.name] ?? ''
       lines.push(
-        `| \`${prop.name}\` | \`${prop.type.replace(/\|/g, '\\|')}\` | ${prop.optional ? 'No' : 'Yes'} | ${desc} |`
+        `| \`${prop.name}\` | \`${escapeTableCell(prop.type)}\` | ${prop.optional ? 'No' : 'Yes'} | ${desc} |`
       )
     }
     lines.push(``)
