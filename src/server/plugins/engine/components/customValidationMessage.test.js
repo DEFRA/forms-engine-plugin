@@ -2,6 +2,10 @@ import { ComponentType, isFormType } from '@defra/forms-model'
 
 import { ComponentCollection } from '~/src/server/plugins/engine/components/ComponentCollection.js'
 import {
+  CUSTOM_VALIDATION_MESSAGE_NOT_SUPPORTED,
+  CUSTOM_VALIDATION_MESSAGE_SUPPORTED
+} from '~/src/server/plugins/engine/components/customValidationMessageSupport.js'
+import {
   buildComponent,
   buildModel,
   getInput
@@ -15,43 +19,6 @@ import {
 const CUSTOM = 'This is a custom validation message'
 const OVERRIDE = { customValidationMessage: CUSTOM }
 
-/**
- * Component types that use options.customValidationMessage
- */
-/** @type {FormComponentsDef['type'][]} */
-const SUPPORTED_COMPONENT_TYPES = [
-  ComponentType.TextField,
-  ComponentType.EmailAddressField,
-  ComponentType.MultilineTextField,
-  ComponentType.TelephoneNumberField,
-  ComponentType.NumberField,
-  ComponentType.OsGridRefField,
-  ComponentType.NationalGridFieldNumberField,
-  ComponentType.YesNoField,
-  ComponentType.DatePartsField,
-  ComponentType.MonthYearField
-]
-
-/**
- * Component types that ignore options.customValidationMessage
- */
-/** @type {FormComponentsDef['type'][]} */
-const NOT_SUPPORTED_COMPONENT_TYPES = [
-  ComponentType.CheckboxesField,
-  ComponentType.EastingNorthingField,
-  ComponentType.LatLongField,
-  ComponentType.UkAddressField,
-  ComponentType.FileUploadField,
-  ComponentType.DeclarationField,
-  ComponentType.HiddenField,
-  ComponentType.GeospatialField,
-  ComponentType.PaymentField,
-  ComponentType.RadiosField,
-  ComponentType.SelectField,
-  ComponentType.AutocompleteField,
-  ComponentType.TrackingField
-]
-
 describe('Component-level validation message override (customValidationMessage)', () => {
   /** @type {FormModel} */
   let model
@@ -63,11 +30,11 @@ describe('Component-level validation message override (customValidationMessage)'
     translator = model.createTranslator()
   })
 
-  // Fails when a new form ComponentType is not in one of the two lists above.
+  // Fails when a new form ComponentType is not in one of the two lists.
   it('accounts for every form ComponentType', () => {
     const accountedFor = [
-      ...SUPPORTED_COMPONENT_TYPES,
-      ...NOT_SUPPORTED_COMPONENT_TYPES
+      ...CUSTOM_VALIDATION_MESSAGE_SUPPORTED,
+      ...CUSTOM_VALIDATION_MESSAGE_NOT_SUPPORTED
     ]
 
     expect(new Set(accountedFor).size).toBe(accountedFor.length)
@@ -77,7 +44,7 @@ describe('Component-level validation message override (customValidationMessage)'
   })
 
   describe('Supported', () => {
-    describe.each(SUPPORTED_COMPONENT_TYPES)('%s', (type) => {
+    describe.each(CUSTOM_VALIDATION_MESSAGE_SUPPORTED)('%s', (type) => {
       it('honours the override', () => {
         const collection = new ComponentCollection(
           [buildComponent(type, OVERRIDE)],
@@ -109,7 +76,7 @@ describe('Component-level validation message override (customValidationMessage)'
    * errors with and without it.
    */
   describe('Not supported', () => {
-    it.each(NOT_SUPPORTED_COMPONENT_TYPES)('%s', (type) => {
+    it.each(CUSTOM_VALIDATION_MESSAGE_NOT_SUPPORTED)('%s', (type) => {
       const input = getInput(type)
       const baseline = new ComponentCollection([buildComponent(type)], {
         model
@@ -126,6 +93,5 @@ describe('Component-level validation message override (customValidationMessage)'
 })
 
 /**
- * @import { FormComponentsDef } from '@defra/forms-model'
  * @import { FormModel } from '~/src/server/plugins/engine/models/FormModel.js'
  */

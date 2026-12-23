@@ -146,5 +146,9 @@
     "repeat.options.title": "Label displayed per repeated item in the list summary.",
     "repeat.schema.min": "Minimum number of items the user must add.",
     "repeat.schema.max": "Maximum number of items the user can add. Cannot exceed 200."
+  },
+  "customValidationMessageNotes": {
+    "DatePartsField": "The day, month and year parts use this schema. The engine also checks the full date and gives these codes: `object.required`, `date.format`, `date.min` and `date.max`.",
+    "MonthYearField": "The month and year parts use this schema. The engine also checks the full date and gives these codes: `object.required`, `date.format`, `date.min` and `date.max`."
   }
 }

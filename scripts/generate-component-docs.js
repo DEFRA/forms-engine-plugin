@@ -1,4 +1,5 @@
 import fs from 'fs'
+import { createRequire } from 'module'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -6,9 +7,17 @@ import { ComponentType } from '@defra/forms-model'
 import ts from 'typescript'
 
 import { fixtures } from './component-preview-fixtures.js'
-import { writePreviewPartial } from './generate-component-previews.js'
+import {
+  createFixtureComponent,
+  writePreviewPartial
+} from './generate-component-previews.js'
 import { writePagePreviewPartial } from './generate-page-previews.js'
 import { pageFixtures } from './page-preview-fixtures.js'
+
+import {
+  CUSTOM_VALIDATION_MESSAGES_SUPPORTED,
+  CUSTOM_VALIDATION_MESSAGE_SUPPORTED
+} from '~/src/server/plugins/engine/components/customValidationMessageSupport.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -31,6 +40,72 @@ const ACRONYMS = { Uk: 'UK', Os: 'OS', Html: 'HTML' }
 
 const DEMO_FORM_URL =
   'https://submit-form-to-defra.service.gov.uk/form/register-a-unicorn'
+
+const joiMajorVersion = createRequire(import.meta.url)(
+  'joi/package.json'
+).version.split('.')[0]
+
+const JOI_ERRORS_URL = `https://joi.dev/api/${joiMajorVersion}.x.x#list-of-errors`
+
+/** @type {Record<string, string[]>} */
+const CUSTOM_VALIDATION_OPTIONS_SUPPORTED = {
+  customValidationMessage: CUSTOM_VALIDATION_MESSAGE_SUPPORTED,
+  customValidationMessages: CUSTOM_VALIDATION_MESSAGES_SUPPORTED
+}
+
+/**
+ * Tells if a component uses an option. Each custom validation option is
+ * shown only on the components that use it, because the forms-model types
+ * also declare these options on components that ignore them.
+ * @param {string} componentName
+ * @param {string} optionName
+ */
+export function usesOption(componentName, optionName) {
+  const supported = CUSTOM_VALIDATION_OPTIONS_SUPPORTED[optionName]
+  return !supported || supported.includes(componentName)
+}
+
+/**
+ * Returns the Joi types of the fields that a fixture component validates,
+ * for example `['string']`. A date field gives the type of its parts.
+ * @param {import('./component-preview-fixtures.js').Fixture} fixture
+ * @returns {string[]}
+ */
+export function getJoiTypes(fixture) {
+  const render = 'variants' in fixture ? fixture.variants[0] : fixture
+  const component = createFixtureComponent(render)
+  const { type, keys } = component.formSchema.describe()
+
+  const types = keys ? Object.values(keys).map((key) => key.type) : [type]
+  return [...new Set(types)].filter((joiType) => typeof joiType === 'string')
+}
+
+/**
+ * Builds the custom validation messages section of a component page. The
+ * section names the Joi types of the component, so that a reader can find
+ * the error codes in the Joi docs.
+ * @param {string} componentName
+ * @param {string[]} joiTypes
+ * @returns {string[]}
+ */
+export function buildCustomValidationMessagesSection(componentName, joiTypes) {
+  const typeNames = joiTypes.map((type) => `\`${type}\``).join(' and ')
+  const codes = [...joiTypes, 'any'].map((type) => `\`${type}.*\``)
+  const note = metadata.customValidationMessageNotes?.[componentName]
+
+  const lines = [
+    `## Custom validation messages`,
+    ``,
+    `The keys of \`customValidationMessages\` are Joi error codes. This component uses a Joi ${typeNames} schema, so the ${codes.join(' and ')} codes in the [Joi list of errors](${JOI_ERRORS_URL}) apply, for example \`any.required\`.`,
+    ``
+  ]
+
+  if (note) {
+    lines.push(note, ``)
+  }
+
+  return lines
+}
 
 /**
  * Build a JS notice for Level 1 or Level 2 components.
@@ -796,17 +871,33 @@ export function generateComponentMd(
     lines.push(``)
   }
 
-  if (options.length > 0) {
+  const shownOptions = options.filter(({ name }) =>
+    usesOption(componentName, name)
+  )
+
+  if (shownOptions.length > 0) {
     lines.push(`## Options`, ``)
     lines.push(`| Property | Type | Required | Description |`)
     lines.push(`|----------|------|----------|-------------|`)
-    for (const prop of options) {
+    for (const prop of shownOptions) {
       const desc = metadata.properties[prop.name] ?? ''
       lines.push(
         `| \`${prop.name}\` | \`${prop.type.replace(/\|/g, '\\|')}\` | ${prop.optional ? 'No' : 'Yes'} | ${desc} |`
       )
     }
     lines.push(``)
+  }
+
+  if (
+    fixture &&
+    shownOptions.some(({ name }) => name === 'customValidationMessages')
+  ) {
+    lines.push(
+      ...buildCustomValidationMessagesSection(
+        componentName,
+        getJoiTypes(fixture)
+      )
+    )
   }
 
   if (schema.length > 0) {
