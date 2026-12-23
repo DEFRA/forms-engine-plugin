@@ -146,5 +146,62 @@
     "repeat.options.title": "Label displayed per repeated item in the list summary.",
     "repeat.schema.min": "Minimum number of items the user must add.",
     "repeat.schema.max": "Maximum number of items the user can add. Cannot exceed 200."
+  },
+  "customValidationMessageCodes": {
+    "DatePartsField": [
+      {
+        "code": "object.required",
+        "description": "The field is required and has no value."
+      },
+      {
+        "code": "date.format",
+        "description": "The parts do not make a real date."
+      },
+      {
+        "code": "date.min",
+        "description": "The date is before the earliest date that `maxDaysInPast` or `earliestDate` allows."
+      },
+      {
+        "code": "date.max",
+        "description": "The date is after the latest date that `maxDaysInFuture` or `latestDate` allows."
+      }
+    ],
+    "MonthYearField": [
+      {
+        "code": "object.required",
+        "description": "The field is required and has no value."
+      },
+      {
+        "code": "date.format",
+        "description": "The parts do not make a real date."
+      },
+      {
+        "code": "date.min",
+        "description": "The date is before the earliest date that `earliestMonthYear` allows."
+      },
+      {
+        "code": "date.max",
+        "description": "The date is after the latest date that `latestMonthYear` allows."
+      }
+    ],
+    "MultilineTextField": [
+      {
+        "code": "string.maxWords",
+        "description": "The answer has more words than the `maxWords` option allows."
+      }
+    ]
+  },
+  "schemaConstraintErrorCodes": {
+    "string": {
+      "min": ["string.min"],
+      "max": ["string.max"],
+      "length": ["string.length"],
+      "regex": ["string.pattern.base"]
+    },
+    "number": {
+      "min": ["number.min"],
+      "max": ["number.max"],
+      "precision": ["number.precision", "number.integer"]
+    }
   }
 }

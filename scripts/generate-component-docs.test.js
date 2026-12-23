@@ -23,6 +23,7 @@ jest.mock('typescript', () => ({
 }))
 
 jest.mock('./generate-component-previews.js', () => ({
+  createFixtureComponent: jest.fn(),
   writePreviewPartial: jest.fn()
 }))
 
@@ -47,7 +48,7 @@ jest.mock('fs', () => ({
   readdirSync: jest.fn(),
   readFileSync: jest.fn().mockImplementation((filePath) => {
     if (String(filePath ?? '').includes('component-metadata.json')) {
-      return '{"components":{"TextField":"Single-line text input.","PaymentField":"Redirects the user to GOV.UK Pay."},"pages":{"PageController":"The default page type.","RepeatPageController":"Allows repeated answers.","SummaryPageController":"Summary page type."},"properties":{"rows":"Number of rows for the textarea."},"pageProperties":{"repeat.options.name":"Identifier for the repeatable section."},"componentSecrets":{"PaymentField":[{"name":"payment-test-api-key","description":"GOV.UK Pay API key for test mode."},{"name":"payment-live-api-key","description":"GOV.UK Pay API key for live mode."}]}}'
+      return '{"components":{"TextField":"Single-line text input.","PaymentField":"Redirects the user to GOV.UK Pay."},"pages":{"PageController":"The default page type.","RepeatPageController":"Allows repeated answers.","SummaryPageController":"Summary page type."},"properties":{"rows":"Number of rows for the textarea."},"pageProperties":{"repeat.options.name":"Identifier for the repeatable section."},"schemaConstraintErrorCodes":{"string":{"max":["string.max"]},"number":{"precision":["number.precision","number.integer"]}},"customValidationMessageCodes":{"DatePartsField":[{"code":"date.min","description":"The date is too early."}]},"componentSecrets":{"PaymentField":[{"name":"payment-test-api-key","description":"GOV.UK Pay API key for test mode."},{"name":"payment-live-api-key","description":"GOV.UK Pay API key for live mode."}]}}'
     }
     return ''
   }),
@@ -56,20 +57,27 @@ jest.mock('fs', () => ({
 }))
 
 import {
+  buildCustomValidationMessagesSection,
   buildJsNotice,
+  buildSchemaConstraintsSection,
   controllerLabel,
   controllerSlug,
   deriveCategory,
+  escapeTableCell,
   generateComponentMd,
   generateExample,
   generatePageExample,
   generatePageMd,
+  getConstraintErrorCodes,
+  getJoiTypes,
   placeholderForType,
   setNestedValue,
   simplifyType,
   toKebabCase,
-  toLabel
+  toLabel,
+  usesOption
 } from './generate-component-docs.js'
+import { createFixtureComponent } from './generate-component-previews.js'
 
 describe('Component Documentation Generator', () => {
   describe('toKebabCase', () => {
@@ -451,6 +459,212 @@ describe('Component Documentation Generator', () => {
       const result = generateComponentMd('TextField', interfaceData, 1)
       expect(result).not.toContain('## Required secrets')
       expect(result).not.toContain('getFormSecret')
+    })
+  })
+
+  describe('usesOption', () => {
+    it('is true for a custom validation option that the component uses', () => {
+      expect(usesOption('TextField', 'customValidationMessage')).toBe(true)
+      expect(usesOption('RadiosField', 'customValidationMessages')).toBe(true)
+    })
+
+    it('is false for a custom validation option that the component ignores', () => {
+      expect(usesOption('RadiosField', 'customValidationMessage')).toBe(false)
+      expect(usesOption('LatLongField', 'customValidationMessages')).toBe(false)
+    })
+
+    it('is true for all other options', () => {
+      expect(usesOption('LatLongField', 'classes')).toBe(true)
+    })
+  })
+
+  describe('getJoiTypes', () => {
+    const fixture = { jsLevel: 3, def: {}, model: null, payload: {} }
+
+    /**
+     * @param {object} description - the result of Joi describe()
+     */
+    function mockComponent(description) {
+      createFixtureComponent.mockReturnValue({
+        formSchema: { describe: () => description }
+      })
+    }
+
+    it('gives the type of a field with one schema', () => {
+      mockComponent({ type: 'string' })
+
+      expect(getJoiTypes(fixture)).toEqual(['string'])
+    })
+
+    it('gives each type of the parts of a field once', () => {
+      mockComponent({
+        type: 'object',
+        keys: {
+          day: { type: 'number' },
+          month: { type: 'number' },
+          year: { type: 'number' }
+        }
+      })
+
+      expect(getJoiTypes(fixture)).toEqual(['number'])
+    })
+
+    it('uses the first variant of a fixture with variants', () => {
+      mockComponent({ type: 'string' })
+      const variant = { label: 'First', def: {}, model: null, payload: {} }
+
+      getJoiTypes({ jsLevel: 3, variants: [variant] })
+
+      expect(createFixtureComponent).toHaveBeenCalledWith(variant)
+    })
+  })
+
+  describe('escapeTableCell', () => {
+    it('escapes a pipe', () => {
+      expect(escapeTableCell('string | number')).toBe('string \\| number')
+    })
+
+    it('escapes a backslash before it escapes a pipe', () => {
+      expect(escapeTableCell('a\\|b')).toBe('a\\\\\\|b')
+    })
+  })
+
+  describe('getConstraintErrorCodes', () => {
+    it('gives the codes of a constraint for the Joi type', () => {
+      expect(getConstraintErrorCodes('max', ['string'])).toEqual(['string.max'])
+      expect(getConstraintErrorCodes('precision', ['number'])).toEqual([
+        'number.precision',
+        'number.integer'
+      ])
+    })
+
+    it('gives no codes for a constraint with none', () => {
+      expect(getConstraintErrorCodes('minLength', ['number'])).toEqual([])
+    })
+  })
+
+  describe('buildSchemaConstraintsSection', () => {
+    const schema = [{ name: 'max', type: 'number', optional: true }]
+
+    it('gives the error code of each constraint when there are Joi types', () => {
+      const text = buildSchemaConstraintsSection(schema, ['string']).join('\n')
+
+      expect(text).toContain('| Property | Type | Error code | Description |')
+      expect(text).toContain('| `max` | `number` | `string.max` |')
+    })
+
+    it('has no error code column when there are no Joi types', () => {
+      const text = buildSchemaConstraintsSection(schema, []).join('\n')
+
+      expect(text).toContain('| Property | Type | Description |')
+      expect(text).not.toContain('Error code')
+    })
+  })
+
+  describe('buildCustomValidationMessagesSection', () => {
+    it('names the Joi type and links to the Joi list of errors', () => {
+      const text = buildCustomValidationMessagesSection('TextField', [
+        'string'
+      ]).join('\n')
+
+      expect(text).toContain('## Custom validation messages')
+      expect(text).toContain('a Joi `string` schema')
+      expect(text).toContain('the `string.*` and `any.*` codes')
+      expect(text).toMatch(
+        /\(https:\/\/joi\.dev\/api\/\d+\.x\.x#list-of-errors\)/
+      )
+    })
+
+    it('lists the codes that the engine gives for the component', () => {
+      const text = buildCustomValidationMessagesSection('DatePartsField', [
+        'number'
+      ]).join('\n')
+
+      expect(text).toContain('| `date.min` | The date is too early. |')
+    })
+
+    it('has no table of engine codes for a component with none', () => {
+      const text = buildCustomValidationMessagesSection('TextField', [
+        'string'
+      ]).join('\n')
+
+      expect(text).not.toContain('| Code | Description |')
+    })
+  })
+
+  describe('generateComponentMd with custom validation options', () => {
+    const interfaceData = {
+      options: [
+        { name: 'customValidationMessage', type: 'string', optional: true },
+        { name: 'customValidationMessages', type: 'object', optional: true }
+      ],
+      schema: [],
+      props: []
+    }
+    const fixture = { jsLevel: 3, def: {}, model: null, payload: {} }
+
+    beforeEach(() => {
+      createFixtureComponent.mockReturnValue({
+        formSchema: { describe: () => ({ type: 'string' }) }
+      })
+    })
+
+    it('shows both options and the Joi types for a component that uses both', () => {
+      const result = generateComponentMd(
+        'TextField',
+        interfaceData,
+        1,
+        'text-field',
+        fixture
+      )
+
+      expect(result).toContain('| `customValidationMessage` |')
+      expect(result).toContain('| `customValidationMessages` |')
+      expect(result).toContain('## Custom validation messages')
+    })
+
+    it('puts the custom validation messages after the schema constraints', () => {
+      const result = generateComponentMd(
+        'TextField',
+        {
+          ...interfaceData,
+          schema: [{ name: 'max', type: 'number', optional: true }]
+        },
+        1,
+        'text-field',
+        fixture
+      )
+
+      expect(result.indexOf('## Schema constraints')).toBeGreaterThan(-1)
+      expect(result.indexOf('## Custom validation messages')).toBeGreaterThan(
+        result.indexOf('## Schema constraints')
+      )
+    })
+
+    it('shows only the option that the component uses', () => {
+      const result = generateComponentMd(
+        'RadiosField',
+        interfaceData,
+        1,
+        'radios-field',
+        fixture
+      )
+
+      expect(result).not.toContain('| `customValidationMessage` |')
+      expect(result).toContain('| `customValidationMessages` |')
+    })
+
+    it('shows neither option for a component that ignores both', () => {
+      const result = generateComponentMd(
+        'LatLongField',
+        interfaceData,
+        1,
+        'lat-long-field',
+        fixture
+      )
+
+      expect(result).not.toContain('customValidationMessage')
+      expect(result).not.toContain('## Options')
     })
   })
 

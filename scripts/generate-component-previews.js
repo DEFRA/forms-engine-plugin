@@ -16,17 +16,25 @@ environment.addFilter('markdown', (text, startingHeaderLevel) =>
 const COMPONENT_LIST_TEMPLATE = `{% from "partials/components.html" import componentList %}{{ componentList(components) }}`
 
 /**
- * Render a single component fixture to an HTML string.
+ * Creates the component of a fixture.
  * @param {FixtureRender} fixture
- * @returns {string}
  */
-export function renderComponent(fixture) {
+export function createFixtureComponent(fixture) {
   // Fixtures use FixtureModel stubs (partial) — FormModel is required by the constructor
   // but components only access the properties each stub provides at render time.
   const model = /** @type {FormModel} */ (
     /** @type {unknown} */ (fixture.model)
   )
-  const component = createComponent(fixture.def, { model })
+  return createComponent(fixture.def, { model })
+}
+
+/**
+ * Render a single component fixture to an HTML string.
+ * @param {FixtureRender} fixture
+ * @returns {string}
+ */
+export function renderComponent(fixture) {
+  const component = createFixtureComponent(fixture)
   const viewModel = component.getViewModel({
     payload: fixture.payload,
     errors: [],
