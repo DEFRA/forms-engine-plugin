@@ -48,7 +48,7 @@ jest.mock('fs', () => ({
   readdirSync: jest.fn(),
   readFileSync: jest.fn().mockImplementation((filePath) => {
     if (String(filePath ?? '').includes('component-metadata.json')) {
-      return '{"components":{"TextField":"Single-line text input.","PaymentField":"Redirects the user to GOV.UK Pay."},"pages":{"PageController":"The default page type.","RepeatPageController":"Allows repeated answers.","SummaryPageController":"Summary page type."},"properties":{"rows":"Number of rows for the textarea."},"pageProperties":{"repeat.options.name":"Identifier for the repeatable section."},"customValidationMessageNotes":{"DatePartsField":"The engine also checks the full date."},"componentSecrets":{"PaymentField":[{"name":"payment-test-api-key","description":"GOV.UK Pay API key for test mode."},{"name":"payment-live-api-key","description":"GOV.UK Pay API key for live mode."}]}}'
+      return '{"components":{"TextField":"Single-line text input.","PaymentField":"Redirects the user to GOV.UK Pay."},"pages":{"PageController":"The default page type.","RepeatPageController":"Allows repeated answers.","SummaryPageController":"Summary page type."},"properties":{"rows":"Number of rows for the textarea."},"pageProperties":{"repeat.options.name":"Identifier for the repeatable section."},"customValidationMessageCodes":{"DatePartsField":[{"code":"date.min","description":"The date is too early."}]},"componentSecrets":{"PaymentField":[{"name":"payment-test-api-key","description":"GOV.UK Pay API key for test mode."},{"name":"payment-live-api-key","description":"GOV.UK Pay API key for live mode."}]}}'
     }
     return ''
   }),
@@ -530,12 +530,20 @@ describe('Component Documentation Generator', () => {
       )
     })
 
-    it('adds the note of the component', () => {
+    it('lists the codes that the engine gives for the component', () => {
       const text = buildCustomValidationMessagesSection('DatePartsField', [
         'number'
       ]).join('\n')
 
-      expect(text).toContain('The engine also checks the full date.')
+      expect(text).toContain('| `date.min` | The date is too early. |')
+    })
+
+    it('has no table of engine codes for a component with none', () => {
+      const text = buildCustomValidationMessagesSection('TextField', [
+        'string'
+      ]).join('\n')
+
+      expect(text).not.toContain('| Code | Description |')
     })
   })
 

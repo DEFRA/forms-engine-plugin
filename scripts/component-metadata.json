@@ -147,8 +147,42 @@
     "repeat.schema.min": "Minimum number of items the user must add.",
     "repeat.schema.max": "Maximum number of items the user can add. Cannot exceed 200."
   },
-  "customValidationMessageNotes": {
-    "DatePartsField": "The day, month and year parts use this schema. The engine also checks the full date and gives these codes: `object.required`, `date.format`, `date.min` and `date.max`.",
-    "MonthYearField": "The month and year parts use this schema. The engine also checks the full date and gives these codes: `object.required`, `date.format`, `date.min` and `date.max`."
+  "customValidationMessageCodes": {
+    "DatePartsField": [
+      {
+        "code": "object.required",
+        "description": "The field is required and has no value."
+      },
+      {
+        "code": "date.format",
+        "description": "The parts do not make a real date."
+      },
+      {
+        "code": "date.min",
+        "description": "The date is before the earliest date that `maxDaysInPast` or `earliestDate` allows."
+      },
+      {
+        "code": "date.max",
+        "description": "The date is after the latest date that `maxDaysInFuture` or `latestDate` allows."
+      }
+    ],
+    "MonthYearField": [
+      {
+        "code": "object.required",
+        "description": "The field is required and has no value."
+      },
+      {
+        "code": "date.format",
+        "description": "The parts do not make a real date."
+      },
+      {
+        "code": "date.min",
+        "description": "The date is before the earliest date that `earliestMonthYear` allows."
+      },
+      {
+        "code": "date.max",
+        "description": "The date is after the latest date that `latestMonthYear` allows."
+      }
+    ]
   }
 }

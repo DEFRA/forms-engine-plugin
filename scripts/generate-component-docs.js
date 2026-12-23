@@ -83,7 +83,8 @@ export function getJoiTypes(fixture) {
 /**
  * Builds the custom validation messages section of a component page. The
  * section names the Joi types of the component, so that a reader can find
- * the error codes in the Joi docs.
+ * the error codes in the Joi docs. It also lists the codes that the engine
+ * gives in addition to the Joi codes.
  * @param {string} componentName
  * @param {string[]} joiTypes
  * @returns {string[]}
@@ -91,7 +92,10 @@ export function getJoiTypes(fixture) {
 export function buildCustomValidationMessagesSection(componentName, joiTypes) {
   const typeNames = joiTypes.map((type) => `\`${type}\``).join(' and ')
   const codes = [...joiTypes, 'any'].map((type) => `\`${type}.*\``)
-  const note = metadata.customValidationMessageNotes?.[componentName]
+
+  /** @type {{ code: string, description: string }[]} */
+  const engineCodes =
+    metadata.customValidationMessageCodes?.[componentName] ?? []
 
   const lines = [
     `## Custom validation messages`,
@@ -100,8 +104,14 @@ export function buildCustomValidationMessagesSection(componentName, joiTypes) {
     ``
   ]
 
-  if (note) {
-    lines.push(note, ``)
+  if (engineCodes.length > 0) {
+    lines.push(`The engine also gives these codes:`, ``)
+    lines.push(`| Code | Description |`)
+    lines.push(`|------|-------------|`)
+    for (const { code, description } of engineCodes) {
+      lines.push(`| \`${code}\` | ${description} |`)
+    }
+    lines.push(``)
   }
 
   return lines
