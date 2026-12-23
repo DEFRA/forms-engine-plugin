@@ -183,6 +183,25 @@
         "code": "date.max",
         "description": "The date is after the latest date that `latestMonthYear` allows."
       }
+    ],
+    "MultilineTextField": [
+      {
+        "code": "string.maxWords",
+        "description": "The answer has more words than the `maxWords` option allows."
+      }
     ]
+  },
+  "schemaConstraintErrorCodes": {
+    "string": {
+      "min": ["string.min"],
+      "max": ["string.max"],
+      "length": ["string.length"],
+      "regex": ["string.pattern.base"]
+    },
+    "number": {
+      "min": ["number.min"],
+      "max": ["number.max"],
+      "precision": ["number.precision", "number.integer"]
+    }
   }
 }

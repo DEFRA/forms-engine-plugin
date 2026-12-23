@@ -81,6 +81,58 @@ export function getJoiTypes(fixture) {
 }
 
 /**
+ * Returns the error codes that a schema constraint gives, for example
+ * `string.max` for `max` on a Joi `string` schema.
+ * @param {string} constraintName
+ * @param {string[]} joiTypes
+ * @returns {string[]}
+ */
+export function getConstraintErrorCodes(constraintName, joiTypes) {
+  return joiTypes.flatMap(
+    (type) =>
+      metadata.schemaConstraintErrorCodes?.[type]?.[constraintName] ?? []
+  )
+}
+
+/**
+ * Builds the schema constraints section of a component page. When the
+ * component uses `customValidationMessages`, the table also gives the error
+ * code of each constraint, so that a reader can find the key to override.
+ * @param {PropEntry[]} schema
+ * @param {string[]} joiTypes - empty when the component ignores `customValidationMessages`
+ * @returns {string[]}
+ */
+export function buildSchemaConstraintsSection(schema, joiTypes) {
+  const showCodes = joiTypes.length > 0
+  const lines = [`## Schema constraints`, ``]
+
+  if (showCodes) {
+    lines.push(`| Property | Type | Error code | Description |`)
+    lines.push(`|----------|------|------------|-------------|`)
+  } else {
+    lines.push(`| Property | Type | Description |`)
+    lines.push(`|----------|------|-------------|`)
+  }
+
+  for (const prop of schema) {
+    const desc = metadata.properties[prop.name] ?? ''
+    const type = `\`${prop.type.replace(/\|/g, '\\|')}\``
+
+    if (showCodes) {
+      const codes = getConstraintErrorCodes(prop.name, joiTypes)
+        .map((code) => `\`${code}\``)
+        .join(', ')
+      lines.push(`| \`${prop.name}\` | ${type} | ${codes} | ${desc} |`)
+    } else {
+      lines.push(`| \`${prop.name}\` | ${type} | ${desc} |`)
+    }
+  }
+
+  lines.push(``)
+  return lines
+}
+
+/**
  * Builds the custom validation messages section of a component page. The
  * section names the Joi types of the component, so that a reader can find
  * the error codes in the Joi docs. It also lists the codes that the engine
@@ -898,29 +950,20 @@ export function generateComponentMd(
     lines.push(``)
   }
 
-  if (
+  const joiTypes =
     fixture &&
     shownOptions.some(({ name }) => name === 'customValidationMessages')
-  ) {
-    lines.push(
-      ...buildCustomValidationMessagesSection(
-        componentName,
-        getJoiTypes(fixture)
-      )
-    )
-  }
+      ? getJoiTypes(fixture)
+      : []
 
   if (schema.length > 0) {
-    lines.push(`## Schema constraints`, ``)
-    lines.push(`| Property | Type | Description |`)
-    lines.push(`|----------|------|-------------|`)
-    for (const prop of schema) {
-      const desc = metadata.properties[prop.name] ?? ''
-      lines.push(
-        `| \`${prop.name}\` | \`${prop.type.replace(/\|/g, '\\|')}\` | ${desc} |`
-      )
-    }
-    lines.push(``)
+    lines.push(...buildSchemaConstraintsSection(schema, joiTypes))
+  }
+
+  // The schema constraints come first, because they decide which error
+  // codes a field can give
+  if (joiTypes.length > 0) {
+    lines.push(...buildCustomValidationMessagesSection(componentName, joiTypes))
   }
 
   if (secrets.length > 0) {

@@ -48,7 +48,7 @@ jest.mock('fs', () => ({
   readdirSync: jest.fn(),
   readFileSync: jest.fn().mockImplementation((filePath) => {
     if (String(filePath ?? '').includes('component-metadata.json')) {
-      return '{"components":{"TextField":"Single-line text input.","PaymentField":"Redirects the user to GOV.UK Pay."},"pages":{"PageController":"The default page type.","RepeatPageController":"Allows repeated answers.","SummaryPageController":"Summary page type."},"properties":{"rows":"Number of rows for the textarea."},"pageProperties":{"repeat.options.name":"Identifier for the repeatable section."},"customValidationMessageCodes":{"DatePartsField":[{"code":"date.min","description":"The date is too early."}]},"componentSecrets":{"PaymentField":[{"name":"payment-test-api-key","description":"GOV.UK Pay API key for test mode."},{"name":"payment-live-api-key","description":"GOV.UK Pay API key for live mode."}]}}'
+      return '{"components":{"TextField":"Single-line text input.","PaymentField":"Redirects the user to GOV.UK Pay."},"pages":{"PageController":"The default page type.","RepeatPageController":"Allows repeated answers.","SummaryPageController":"Summary page type."},"properties":{"rows":"Number of rows for the textarea."},"pageProperties":{"repeat.options.name":"Identifier for the repeatable section."},"schemaConstraintErrorCodes":{"string":{"max":["string.max"]},"number":{"precision":["number.precision","number.integer"]}},"customValidationMessageCodes":{"DatePartsField":[{"code":"date.min","description":"The date is too early."}]},"componentSecrets":{"PaymentField":[{"name":"payment-test-api-key","description":"GOV.UK Pay API key for test mode."},{"name":"payment-live-api-key","description":"GOV.UK Pay API key for live mode."}]}}'
     }
     return ''
   }),
@@ -59,6 +59,7 @@ jest.mock('fs', () => ({
 import {
   buildCustomValidationMessagesSection,
   buildJsNotice,
+  buildSchemaConstraintsSection,
   controllerLabel,
   controllerSlug,
   deriveCategory,
@@ -66,6 +67,7 @@ import {
   generateExample,
   generatePageExample,
   generatePageMd,
+  getConstraintErrorCodes,
   getJoiTypes,
   placeholderForType,
   setNestedValue,
@@ -516,6 +518,38 @@ describe('Component Documentation Generator', () => {
     })
   })
 
+  describe('getConstraintErrorCodes', () => {
+    it('gives the codes of a constraint for the Joi type', () => {
+      expect(getConstraintErrorCodes('max', ['string'])).toEqual(['string.max'])
+      expect(getConstraintErrorCodes('precision', ['number'])).toEqual([
+        'number.precision',
+        'number.integer'
+      ])
+    })
+
+    it('gives no codes for a constraint with none', () => {
+      expect(getConstraintErrorCodes('minLength', ['number'])).toEqual([])
+    })
+  })
+
+  describe('buildSchemaConstraintsSection', () => {
+    const schema = [{ name: 'max', type: 'number', optional: true }]
+
+    it('gives the error code of each constraint when there are Joi types', () => {
+      const text = buildSchemaConstraintsSection(schema, ['string']).join('\n')
+
+      expect(text).toContain('| Property | Type | Error code | Description |')
+      expect(text).toContain('| `max` | `number` | `string.max` |')
+    })
+
+    it('has no error code column when there are no Joi types', () => {
+      const text = buildSchemaConstraintsSection(schema, []).join('\n')
+
+      expect(text).toContain('| Property | Type | Description |')
+      expect(text).not.toContain('Error code')
+    })
+  })
+
   describe('buildCustomValidationMessagesSection', () => {
     it('names the Joi type and links to the Joi list of errors', () => {
       const text = buildCustomValidationMessagesSection('TextField', [
@@ -576,6 +610,24 @@ describe('Component Documentation Generator', () => {
       expect(result).toContain('| `customValidationMessage` |')
       expect(result).toContain('| `customValidationMessages` |')
       expect(result).toContain('## Custom validation messages')
+    })
+
+    it('puts the custom validation messages after the schema constraints', () => {
+      const result = generateComponentMd(
+        'TextField',
+        {
+          ...interfaceData,
+          schema: [{ name: 'max', type: 'number', optional: true }]
+        },
+        1,
+        'text-field',
+        fixture
+      )
+
+      expect(result.indexOf('## Schema constraints')).toBeGreaterThan(-1)
+      expect(result.indexOf('## Custom validation messages')).toBeGreaterThan(
+        result.indexOf('## Schema constraints')
+      )
     })
 
     it('shows only the option that the component uses', () => {
